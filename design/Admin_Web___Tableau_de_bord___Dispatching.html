@@ -1,0 +1,560 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Web — Tableau de bord &amp; Dispatching — PNC Alerte</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="522ebf05674950de===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-navy': '#0A1A44',
+        'on-brand-navy': '#FFFFFF',
+        'sos-red': '#D32F2F',
+        'on-sos-red': '#FFFFFF',
+        'sos-container': '#FEE2E2',
+        'on-sos-container': '#991B1B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#C2410C',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDD5',
+        'on-warning-container': '#7C2D12',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'light-primary': '#00308C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1045B8',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#505D89',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DBE1FF',
+        'light-on-secondary-container': '#00164D',
+        'light-tertiary': '#691F00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#902E00',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#1A1B22',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D9D9E3',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F3FD',
+        'light-surface-container': '#EDEDF7',
+        'light-surface-container-high': '#E8E7F1',
+        'light-surface-container-highest': '#E2E1EC',
+        'light-on-surface': '#1A1B22',
+        'light-surface-variant': '#E0E1F2',
+        'light-on-surface-variant': '#434653',
+        'light-outline': '#747685',
+        'light-outline-variant': '#C4C5D6',
+        'light-inverse-surface': '#2F3038',
+        'light-inverse-on-surface': '#F0F0FA',
+        'light-inverse-primary': '#B5C4FF',
+        'dark-primary': '#B5C4FF',
+        'dark-on-primary': '#00297B',
+        'dark-primary-container': '#1045B8',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#B8C5F7',
+        'dark-on-secondary': '#212E58',
+        'dark-secondary-container': '#384570',
+        'dark-on-secondary-container': '#DBE1FF',
+        'dark-tertiary': '#FFB59B',
+        'dark-on-tertiary': '#5B1A00',
+        'dark-tertiary-container': '#902E00',
+        'dark-on-tertiary-container': '#FFDBCF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131A',
+        'dark-on-background': '#E2E1EC',
+        'dark-surface': '#11131A',
+        'dark-surface-dim': '#11131A',
+        'dark-surface-bright': '#373941',
+        'dark-surface-container-lowest': '#0C0E15',
+        'dark-surface-container-low': '#1A1B22',
+        'dark-surface-container': '#1E1F26',
+        'dark-surface-container-high': '#282A31',
+        'dark-surface-container-highest': '#33343C',
+        'dark-on-surface': '#E2E1EC',
+        'dark-surface-variant': '#434653',
+        'dark-on-surface-variant': '#C4C5D6',
+        'dark-outline': '#8E909F',
+        'dark-outline-variant': '#434653',
+        'dark-inverse-surface': '#E2E1EC',
+        'dark-inverse-on-surface': '#2F3038',
+        'dark-inverse-primary': '#2A56C8',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;family=Red+Hat+Text:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen w-full flex bg-light-surface-container-low">
+    <!-- Persistent Admin Sidebar -->
+    <aside class="w-64 min-h-screen bg-brand-navy text-on-brand-navy flex flex-col justify-between shrink-0 p-4">
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center gap-3 px-2 pt-2">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBkNzAdXFs_XLg1amUbWCwhFL5KrHuFpJQgaGVpkSRa93ByWhpFSapnrN79o3XZyhxl1wShaWFKt7_Cs3q41tzgT57xNGIuACQwsc83RLC3vZFCM9u7plZjHWszqjs7nT2ucvVb9py7yBQS_Hk7ZUTzPb308IgnbqTEJLJHjSydmfn2gypFZcnq1bHH-exoBIVC2w9ODd_IqqyGOkeu8DmTvbvomFgcVnJINtijSSGooB8" alt="Emblème PNC" class="w-10 h-10 rounded-full object-cover shrink-0" data-stitch-original-src="ae988e75b7a72811===../../images/pnc_crest.jpg">
+          <div>
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-on-brand-navy block leading-tight">PNC Alerte</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-inverse-primary">Centre de Contrôle</span>
+          </div>
+        </div>
+
+        <nav aria-label="Navigation administration" class="flex flex-col gap-1">
+          <a href="AdminTableauDeBord.html" class="px-3 py-2.5 rounded-md bg-light-primary-container text-light-on-primary-container flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Vue d&#39;ensemble</span>
+          </a>
+          <a href="../admin-02-signalements-sos/AdminSignalementsSos.html" class="px-3 py-2.5 rounded-md text-light-inverse-primary hover:bg-light-primary hover:text-on-brand-navy transition-colors flex items-center justify-between gap-2">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">report</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Signalements &amp; SOS</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-sos-red text-on-sos-red font-label text-label-sm tabular-nums">4</span>
+          </a>
+          <a href="../admin-03-alertes-officielles/AdminAlertesOfficielles.html" class="px-3 py-2.5 rounded-md text-light-inverse-primary hover:bg-light-primary hover:text-on-brand-navy transition-colors flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">campaign</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Diffusion d&#39;alertes</span>
+          </a>
+          <a href="../admin-05-verifications-disparus/AdminVerificationsDisparus.html" class="px-3 py-2.5 rounded-md text-light-inverse-primary hover:bg-light-primary hover:text-on-brand-navy transition-colors flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified_user</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Vérifications &amp; Disparus</span>
+          </a>
+          <a href="../admin-04-patrouilles-postes/AdminPatrouillesPostes.html" class="px-3 py-2.5 rounded-md text-light-inverse-primary hover:bg-light-primary hover:text-on-brand-navy transition-colors flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_police</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Patrouilles &amp; Postes</span>
+          </a>
+          <a href="../admin-06-plaintes-convocations/AdminPlaintesConvocations.html" class="px-3 py-2.5 rounded-md text-light-inverse-primary hover:bg-light-primary hover:text-on-brand-navy transition-colors flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">description</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Plaintes &amp; Convocations</span>
+          </a>
+          <a href="../admin-07-messagerie-avis/AdminMessagerieAvis.html" class="px-3 py-2.5 rounded-md text-light-inverse-primary hover:bg-light-primary hover:text-on-brand-navy transition-colors flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">forum</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Messagerie &amp; Avis</span>
+          </a>
+          <a href="../admin-08-amendes-statistiques/AdminAmendesStatistiques.html" class="px-3 py-2.5 rounded-md text-light-inverse-primary hover:bg-light-primary hover:text-on-brand-navy transition-colors flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Amendes &amp; Statistiques</span>
+          </a>
+          <a href="../admin-11-cartographie/AdminCartographie.html" class="px-3 py-2.5 rounded-md text-light-inverse-primary hover:bg-light-primary hover:text-on-brand-navy transition-colors flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">map</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Cartographie</span>
+          </a>
+          <a href="../admin-12-interventions/AdminInterventions.html" class="px-3 py-2.5 rounded-md text-light-inverse-primary hover:bg-light-primary hover:text-on-brand-navy transition-colors flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">directions_car</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Interventions</span>
+          </a>
+          <a href="../admin-13-gestion-agents/AdminGestionAgents.html" class="px-3 py-2.5 rounded-md text-light-inverse-primary hover:bg-light-primary hover:text-on-brand-navy transition-colors flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">badge</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Gestion des agents</span>
+          </a>
+          <a href="../admin-14-securite-parametres/AdminSecuriteParametres.html" class="px-3 py-2.5 rounded-md text-light-inverse-primary hover:bg-light-primary hover:text-on-brand-navy transition-colors flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">admin_panel_settings</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Sécurité &amp; Paramètres</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="border-t border-light-primary pt-4 px-2 flex items-center gap-3">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAXcbNp-9Q7lV_INt_HT4fBMat48-XFXUrYAXYho1eIdj2g3CxO0IKTcPQaVES8le0P_ant3HoI6b8chx4o5rcMduPoaUn7iFj1dE_qvQD8M4JJaDjhu8PflL1teECc1oT3tnfMXCYkLmfOwChD9FNvFgo08rTGlCoq-YOIo_-Qr57UqCYpRXwgNQEf5yUkwqeZDKlXP1kDz3nguA1ChRS64wwXL5Zsjk-pCZrOMGXLrd5FF28" alt="Commandant Kabila" class="w-9 h-9 rounded-full object-cover shrink-0" data-stitch-original-src="1c510ee5a3835167===../../images/avatar_agent.jpg">
+        <div class="min-w-0">
+          <p data-design-text-token="title-sm" class="font-headline text-title-sm text-on-brand-navy">Cmdt. Mutombo</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-inverse-primary">Dispatching Kinshasa</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Bar -->
+      <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-6 py-4 flex items-center justify-between gap-4">
+        <div>
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Tableau de bord &amp; Dispatching</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Supervision en temps réel — Ville-Province de Kinshasa</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <label class="relative flex items-center">
+            <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3">search</span>
+            <input type="search" placeholder="Rechercher alerte, agent..." class="w-60 min-h-10 pl-9 pr-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </label>
+          <a href="../admin-02-signalements-sos/AdminSignalementsSos.html" aria-label="Notifications" class="relative min-h-10 w-10 rounded-md border border-light-outline-variant bg-light-surface-container-lowest flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-sos-red"></span>
+          </a>
+          <a href="../admin-03-alertes-officielles/AdminAlertesOfficielles.html" class="min-h-10 px-4 py-2 rounded-md bg-sos-red text-on-sos-red font-headline text-label-md hover:bg-light-error transition-colors flex items-center gap-2 whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">campaign</span>
+            <span>Diffuser une alerte</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="p-6 flex flex-col gap-6">
+        <!-- KPI Row (6 Module 1 Indicators) -->
+        <section aria-label="Indicateurs clés" class="grid grid-cols-3 gap-4">
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-4 flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Total des alertes reçues</span>
+              <span class="w-8 h-8 rounded-full bg-light-secondary-container text-light-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">report</span>
+              </span>
+            </div>
+            <p data-design-text-token="display-lg" class="font-display text-display-lg text-light-on-surface tabular-nums">142</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-success">38 sur les dernières 24h</span>
+          </article>
+
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-4 flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Alertes SOS prioritaires</span>
+              <span class="w-8 h-8 rounded-full bg-sos-container text-sos-red flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">sos</span>
+              </span>
+            </div>
+            <p data-design-text-token="display-lg" class="font-display text-display-lg text-sos-red tabular-nums">4</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Priorité critique active</span>
+          </article>
+
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-4 flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">En attente de vérification</span>
+              <span class="w-8 h-8 rounded-full bg-warning-container text-warning flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">pending_actions</span>
+              </span>
+            </div>
+            <p data-design-text-token="display-lg" class="font-display text-display-lg text-light-on-surface tabular-nums">7</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Triage opérateur requis</span>
+          </article>
+
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-4 flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Interventions en cours</span>
+              <span class="w-8 h-8 rounded-full bg-info-container text-info flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">directions_car</span>
+              </span>
+            </div>
+            <p data-design-text-token="display-lg" class="font-display text-display-lg text-light-on-surface tabular-nums">12</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Délai moyen : 7 min</span>
+          </article>
+
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-4 flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Interventions terminées</span>
+              <span class="w-8 h-8 rounded-full bg-success-container text-success flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">task_alt</span>
+              </span>
+            </div>
+            <p data-design-text-token="display-lg" class="font-display text-display-lg text-light-on-surface tabular-nums">119</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-success">92% de résolution</span>
+          </article>
+
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-4 flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Agents actifs sur le terrain</span>
+              <span class="w-8 h-8 rounded-full bg-light-secondary-container text-light-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_police</span>
+              </span>
+            </div>
+            <p data-design-text-token="display-lg" class="font-display text-display-lg text-light-on-surface tabular-nums">48</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">24 patrouilles · 8 postes</span>
+          </article>
+        </section>
+
+        <!-- Map + Live SOS Dispatch Queue -->
+        <section class="grid grid-cols-12 gap-5 items-stretch">
+          <!-- Left: Kinshasa Live Operations Map -->
+          <div class="col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Carte opérationnelle — Kinshasa</h2>
+              <div class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-1.5 text-body-sm text-light-on-surface-variant"><span class="w-2.5 h-2.5 rounded-full bg-sos-red"></span> SOS / Braquage</span>
+                <span class="inline-flex items-center gap-1.5 text-body-sm text-light-on-surface-variant"><span class="w-2.5 h-2.5 rounded-full bg-light-primary-container"></span> Patrouille</span>
+                <span class="inline-flex items-center gap-1.5 text-body-sm text-light-on-surface-variant"><span class="w-2.5 h-2.5 rounded-full bg-warning"></span> Incident</span>
+              </div>
+            </div>
+
+            <div class="relative w-full h-[380px] rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container">
+              <svg class="w-full h-full" viewBox="0 0 640 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="640" height="380" fill="#EAECEF"></rect>
+                <path d="M 0 75 Q 200 45 420 65 T 640 40 L 640 0 L 0 0 Z" fill="#C7DDF5"></path>
+                <rect x="40" y="100" width="120" height="75" rx="8" fill="#D5E8D4"></rect>
+                <rect x="380" y="150" width="150" height="90" rx="8" fill="#D5E8D4"></rect>
+                <path d="M 0 185 L 640 160" stroke="#FFFFFF" stroke-width="10"></path>
+                <path d="M 0 185 L 640 160" stroke="#F6C978" stroke-width="4"></path>
+                <path d="M 220 60 L 200 380" stroke="#FFFFFF" stroke-width="9"></path>
+                <path d="M 450 60 L 420 380" stroke="#FFFFFF" stroke-width="8"></path>
+                <path d="M 0 290 L 640 270" stroke="#FFFFFF" stroke-width="7"></path>
+                <text x="235" y="135" fill="#64748B" font-size="14" font-family="Instrument Sans, sans-serif" font-weight="600">Gombe</text>
+                <text x="95" y="235" fill="#64748B" font-size="14" font-family="Instrument Sans, sans-serif" font-weight="600">Kintambo</text>
+                <text x="355" y="275" fill="#64748B" font-size="14" font-family="Instrument Sans, sans-serif" font-weight="600">Limete</text>
+                <text x="530" y="210" fill="#64748B" font-size="14" font-family="Instrument Sans, sans-serif" font-weight="600">Masina</text>
+                <!-- Dispatch route -->
+                <path d="M 208 260 L 214 176 L 130 180" fill="none" stroke="#1045B8" stroke-width="4" stroke-dasharray="6 4"></path>
+              </svg>
+
+              <!-- Active SOS Marker -->
+              <div class="absolute top-[42%] left-[18%] bg-light-surface-container-lowest border border-sos-red rounded-md px-3 py-1.5 shadow-md flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-sos-red"></span>
+                <span class="font-mono text-label-sm text-light-on-surface tabular-nums">PNC-2024-000125 · Kintambo</span>
+              </div>
+
+              <!-- Patrol Marker -->
+              <div class="absolute top-[64%] left-[31%] w-8 h-8 rounded-full bg-light-primary-container text-light-on-primary-container border-2 border-light-surface-container-lowest shadow-md flex items-center justify-center">
+                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">directions_car</span>
+              </div>
+
+              <!-- Limete Incident -->
+              <div class="absolute top-[36%] left-[56%] w-7 h-7 rounded-full bg-info text-on-info border-2 border-light-surface-container-lowest shadow-md flex items-center justify-center">
+                <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">car_crash</span>
+              </div>
+
+              <!-- Masina Incident -->
+              <div class="absolute top-[52%] left-[84%] w-7 h-7 rounded-full bg-warning text-on-warning border-2 border-light-surface-container-lowest shadow-md flex items-center justify-center">
+                <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">warning</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Priority Dispatch Queue -->
+          <div class="col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">File d&#39;intervention prioritaire</h2>
+              <a href="../admin-02-signalements-sos/AdminSignalementsSos.html" data-design-text-token="label-md" class="font-label text-label-md text-light-primary-container hover:underline">Tout voir</a>
+            </div>
+
+            <div class="flex flex-col gap-3">
+              <article class="border border-light-outline-variant rounded-md p-3.5 flex flex-col gap-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">PNC-2024-000125</span>
+                    <h3 data-design-text-token="title-sm" class="font-headline text-title-sm text-light-on-surface">Braquage / Vol — Kintambo</h3>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm shrink-0">Patrouille en route</span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Citoyen : Guysin Boka · Arrivée estimée 6 min</p>
+              </article>
+
+              <article class="border border-sos-red bg-sos-container/30 rounded-md p-3.5 flex flex-col gap-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">SOS-2024-000891</span>
+                    <h3 data-design-text-token="title-sm" class="font-headline text-title-sm text-light-on-surface">Alerte discrète — Gombe</h3>
+                  </div>
+                  <span data-status-badge="true" class="px-2.5 py-0.5 rounded-full bg-sos-container text-on-sos-container font-label text-label-sm shrink-0">En attente</span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Position GPS vérifiée · Avenue Colonel Ebeya</p>
+                <button type="button" data-dispatch-btn="true" class="w-full min-h-10 px-4 py-2 rounded-md bg-light-primary-container text-light-on-primary-container font-headline text-label-md hover:bg-light-primary transition-colors">
+                  Assigner patrouille Alpha-2
+                </button>
+              </article>
+
+              <article class="border border-light-outline-variant rounded-md p-3.5 flex flex-col gap-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">PNC-2024-000124</span>
+                    <h3 data-design-text-token="title-sm" class="font-headline text-title-sm text-light-on-surface">Accident — Limete</h3>
+                  </div>
+                  <span data-status-badge="true" class="px-2.5 py-0.5 rounded-full bg-info-container text-on-info-container font-label text-label-sm shrink-0">Reçue</span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Boulevard Lumumba · 24/05/2024 - 10:15</p>
+                <button type="button" data-dispatch-btn="true" class="w-full min-h-10 px-4 py-2 rounded-md bg-light-surface-container text-light-on-surface font-headline text-label-md hover:bg-light-surface-container-high transition-colors">
+                  Assigner patrouille Limete-1
+                </button>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- Module 1 Analytics & Operator Activity -->
+        <section aria-label="Analyses et activité récente" class="grid grid-cols-12 gap-5 items-stretch">
+          <!-- Alerts per Day (7d) -->
+          <article class="col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-4 flex flex-col justify-between gap-4">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Alertes par jour (7 jours)</h2>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">Moy. 20 / jour</span>
+            </div>
+            <div class="grid grid-cols-7 gap-3 items-end h-36 pt-2">
+              <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                <div class="w-full rounded-t-sm bg-light-secondary-container h-12"></div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Lun</span>
+              </div>
+              <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                <div class="w-full rounded-t-sm bg-light-secondary-container h-16"></div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Mar</span>
+              </div>
+              <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                <div class="w-full rounded-t-sm bg-light-secondary-container h-14"></div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Mer</span>
+              </div>
+              <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                <div class="w-full rounded-t-sm bg-light-secondary-container h-20"></div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Jeu</span>
+              </div>
+              <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                <div class="w-full rounded-t-sm bg-light-secondary-container h-24"></div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Ven</span>
+              </div>
+              <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                <div class="w-full rounded-t-sm bg-light-primary-container h-28"></div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Sam</span>
+              </div>
+              <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                <div class="w-full rounded-t-sm bg-sos-red h-20"></div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Dim</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Breakdown by Category -->
+          <article class="col-span-3 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-4 flex flex-col gap-3">
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Par catégorie</h2>
+            <div class="flex flex-col gap-2.5">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Vol / Braquage</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">42%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-container-high overflow-hidden"><div class="h-full bg-sos-red w-2/5 rounded-full"></div></div>
+              </div>
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Accidents routiers</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">28%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-container-high overflow-hidden"><div class="h-full bg-light-primary-container w-1/3 rounded-full"></div></div>
+              </div>
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Troubles publics</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">19%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-container-high overflow-hidden"><div class="h-full bg-warning w-1/5 rounded-full"></div></div>
+              </div>
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Personnes disparues</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">11%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-container-high overflow-hidden"><div class="h-full bg-info w-1/12 rounded-full"></div></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Recent Operator Activity -->
+          <article class="col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Activité des opérateurs</h2>
+              <a href="../admin-14-securite-parametres/AdminSecuriteParametres.html" data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary-container hover:underline">Journal</a>
+            </div>
+            <div class="flex flex-col gap-2.5">
+              <div class="border-l-2 border-light-primary-container pl-3">
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Cmdt. Mutombo a assigné Alpha-01 à SOS-2024-000891</p>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">Il y a 2 min</span>
+              </div>
+              <div class="border-l-2 border-success pl-3">
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Lt. Mukendi a clôturé le dossier PNC-2024-000118</p>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">Il y a 14 min</span>
+              </div>
+              <div class="border-l-2 border-warning pl-3">
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Sgt. Kabila a publié un avis de recherche véhicule</p>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">Il y a 29 min</span>
+              </div>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      document.querySelectorAll('[data-dispatch-btn]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var card = btn.closest('article');
+          var badge = card.querySelector('[data-status-badge]');
+          if (badge) {
+            badge.textContent = 'Patrouille en route';
+            badge.className = 'px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm shrink-0';
+          }
+          btn.textContent = 'Patrouille assignée';
+          btn.disabled = true;
+          btn.className = 'w-full min-h-10 px-4 py-2 rounded-md bg-success-container text-on-success-container font-headline text-label-md cursor-default';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

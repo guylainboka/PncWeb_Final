@@ -1,0 +1,6 @@
+{
+  "name": "PNC Alerte — Centre de Contrôle",
+  "description": "Plateforme opérationnelle de dispatching, supervision des alertes SOS et administration des commissariats de la Police Nationale Congolaise à Kinshasa.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

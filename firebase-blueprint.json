@@ -1,0 +1,338 @@
+{
+  "entities": {
+    "OperatorProfile": {
+      "title": "OperatorProfile",
+      "description": "Profil réel d'un utilisateur authentifié et son habilitation territoriale.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["superviseur_national", "commandement_provincial", "operateur_communal"] },
+        "provinceCode": { "type": "string", "maxLength": 16 },
+        "communeName": { "type": "string", "maxLength": 100 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "provinceCode", "communeName", "active", "createdAt", "updatedAt"]
+    },
+    "ImportBatch": {
+      "title": "ImportBatch",
+      "description": "Lot d'importation géographique traçant la source, le format, la version et les rejets.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sourceCode": { "type": "string", "maxLength": 64 },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "fileFormat": { "type": "string", "enum": ["CSV", "GeoJSON", "Shapefile", "GeoPackage", "OSM_PBF", "ArcGIS_REST", "GeoTIFF"] },
+        "recordsRead": { "type": "integer" },
+        "recordsInserted": { "type": "integer" },
+        "recordsRejected": { "type": "integer" },
+        "recordsDuplicate": { "type": "integer" },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "sourceCode", "fileName", "fileFormat", "recordsRead", "recordsInserted", "recordsRejected", "recordsDuplicate", "createdByUid", "createdAt"]
+    },
+    "Facility": {
+      "title": "Facility",
+      "description": "Établissement ou infrastructure géolocalisée du référentiel national RDC.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "externalSourceId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 200 },
+        "category": {
+          "type": "string",
+          "enum": ["commissariat_police", "hopital_sante", "ambulance", "pompiers", "protection_civile", "ecole_universite", "marche_commerce", "route_pont_carrefour", "batiment_administratif", "transport"]
+        },
+        "subType": { "type": "string", "maxLength": 100 },
+        "provinceCode": { "type": "string", "maxLength": 16 },
+        "provinceName": { "type": "string", "maxLength": 100 },
+        "cityOrTerritory": { "type": "string", "maxLength": 120 },
+        "communeOrSector": { "type": "string", "maxLength": 120 },
+        "quarterOrVillage": { "type": "string", "maxLength": 120 },
+        "address": { "type": "string", "maxLength": 240 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "sourceCode": { "type": "string", "maxLength": 64 },
+        "importBatchId": { "type": "string", "maxLength": 128 },
+        "originType": { "type": "string", "enum": ["officiel_pnc", "institutionnel", "communautaire_osm", "terrain"] },
+        "isOfficialPnc": { "type": "boolean" },
+        "verificationStatus": { "type": "string", "enum": ["a_verifier", "verifie", "desactive"] },
+        "phoneNumber": { "type": "string", "maxLength": 64 },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "verifiedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "externalSourceId", "name", "category", "subType", "provinceCode", "provinceName", "cityOrTerritory", "communeOrSector", "quarterOrVillage", "address", "latitude", "longitude", "sourceCode", "importBatchId", "originType", "isOfficialPnc", "verificationStatus", "phoneNumber", "createdByUid", "verifiedByUid", "createdAt", "updatedAt"]
+    },
+    "FacilityValidationLog": {
+      "title": "FacilityValidationLog",
+      "description": "Journal immuable des décisions de validation administrative des établissements.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "facilityId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "previousStatus": { "type": "string", "enum": ["a_verifier", "verifie", "desactive"] },
+        "newStatus": { "type": "string", "enum": ["a_verifier", "verifie", "desactive"] },
+        "reason": { "type": "string", "maxLength": 300 },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "facilityId", "previousStatus", "newStatus", "reason", "createdByUid", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Signalement ou alerte SOS réelle enregistrée par un opérateur authentifié.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reference": { "type": "string", "maxLength": 64 },
+        "typeLabel": { "type": "string", "maxLength": 120 },
+        "isSos": { "type": "boolean" },
+        "commune": { "type": "string", "maxLength": 100 },
+        "provinceCode": { "type": "string", "maxLength": 16 },
+        "location": { "type": "string", "maxLength": 200 },
+        "dateTime": { "type": "string", "maxLength": 64 },
+        "statusKey": { "type": "string", "enum": ["attente", "encours", "cloturee"] },
+        "statusLabel": { "type": "string", "maxLength": 80 },
+        "priority": { "type": "string", "enum": ["Critique", "Élevée", "Normale"] },
+        "reporter": { "type": "string", "maxLength": 160 },
+        "gps": { "type": "string", "maxLength": 120 },
+        "nearestStation": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "assignedUnit": { "type": "string", "maxLength": 100 },
+        "eta": { "type": "string", "maxLength": 40 },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reference", "typeLabel", "isSos", "commune", "provinceCode", "location", "dateTime", "statusKey", "statusLabel", "priority", "reporter", "gps", "nearestStation", "description", "assignedUnit", "eta", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "OfficialAlert": {
+      "title": "OfficialAlert",
+      "description": "Alerte officielle diffusée par l'opérateur authentifié.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["Sécurité", "Avis", "Info"] },
+        "title": { "type": "string", "maxLength": 180 },
+        "message": { "type": "string", "maxLength": 1000 },
+        "publishedAt": { "type": "string", "maxLength": 64 },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "category", "title", "message", "publishedAt", "createdByUid", "createdAt"]
+    },
+    "PatrolUnit": {
+      "title": "PatrolUnit",
+      "description": "Unité de patrouille opérationnelle persistée dans Firestore.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "callsign": { "type": "string", "maxLength": 64 },
+        "leader": { "type": "string", "maxLength": 120 },
+        "sector": { "type": "string", "maxLength": 100 },
+        "missionRef": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["dispo", "inter", "pause"] },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "callsign", "leader", "sector", "missionRef", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "Mission": {
+      "title": "Mission",
+      "description": "Mission d'intervention réelle suivie étape par étape.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reference": { "type": "string", "maxLength": 64 },
+        "team": { "type": "string", "maxLength": 120 },
+        "sector": { "type": "string", "maxLength": 120 },
+        "stepIndex": { "type": "integer" },
+        "stepLabel": { "type": "string", "maxLength": 80 },
+        "alertRef": { "type": "string", "maxLength": 64 },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reference", "team", "sector", "stepIndex", "stepLabel", "alertRef", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Plainte enregistrée et instruite dans Firestore.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reference": { "type": "string", "maxLength": 64 },
+        "citizen": { "type": "string", "maxLength": 140 },
+        "subject": { "type": "string", "maxLength": 240 },
+        "status": { "type": "string", "enum": ["instruction", "traitee"] },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reference", "citizen", "subject", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "Summons": {
+      "title": "Summons",
+      "description": "Convocation officielle émise et persistée dans Firestore.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "citizen": { "type": "string", "maxLength": 140 },
+        "placeAndDate": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "maxLength": 64 },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "citizen", "placeAndDate", "status", "createdByUid", "createdAt"]
+    },
+    "FineRecord": {
+      "title": "FineRecord",
+      "description": "Contravention routière enregistrée dans Firestore.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reference": { "type": "string", "maxLength": 64 },
+        "plate": { "type": "string", "maxLength": 40 },
+        "offense": { "type": "string", "maxLength": 200 },
+        "amountFc": { "type": "integer" },
+        "paid": { "type": "boolean" },
+        "statusLabel": { "type": "string", "maxLength": 80 },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reference", "plate", "offense", "amountFc", "paid", "statusLabel", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "MissingPerson": {
+      "title": "MissingPerson",
+      "description": "Avis de disparition enregistré dans Firestore.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 140 },
+        "details": { "type": "string", "maxLength": 300 },
+        "found": { "type": "boolean" },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "details", "found", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "VehicleRecord": {
+      "title": "VehicleRecord",
+      "description": "Véhicule recherché enregistré dans Firestore.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "plate": { "type": "string", "maxLength": 40 },
+        "model": { "type": "string", "maxLength": 120 },
+        "statusLabel": { "type": "string", "maxLength": 80 },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "plate", "model", "statusLabel", "createdByUid", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Journal d'audit immuable des actions opérateurs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "timestamp": { "type": "string", "maxLength": 32 },
+        "operator": { "type": "string", "maxLength": 160 },
+        "action": { "type": "string", "maxLength": 300 },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "timestamp", "operator", "action", "createdByUid", "createdAt"]
+    },
+    "GeoAlert": {
+      "title": "GeoAlert",
+      "description": "Alerte opérationnelle géolocalisée soumise au contrôle d'accès territorial.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reference": { "type": "string", "maxLength": 64 },
+        "provinceCode": { "type": "string", "maxLength": 16 },
+        "communeName": { "type": "string", "maxLength": 100 },
+        "priority": { "type": "string", "enum": ["Critique", "Élevée", "Normale"] },
+        "status": { "type": "string", "enum": ["En attente", "En cours", "Clôturé"] },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assignedOperatorUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reference", "provinceCode", "communeName", "priority", "status", "latitude", "longitude", "createdByUid", "assignedOperatorUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/operators/{uid}": {
+      "schema": { "$ref": "#/entities/OperatorProfile" },
+      "description": "Profils des utilisateurs réels authentifiés et leurs habilitations."
+    },
+    "/import_batches/{batchId}": {
+      "schema": { "$ref": "#/entities/ImportBatch" },
+      "description": "Journal des lots d'importation CSV/GeoJSON/Shapefile/ArcGIS."
+    },
+    "/facilities/{facilityId}": {
+      "schema": { "$ref": "#/entities/Facility" },
+      "description": "Répertoire national des infrastructures et commissariats avec statut de vérification."
+    },
+    "/facility_validation_logs/{logId}": {
+      "schema": { "$ref": "#/entities/FacilityValidationLog" },
+      "description": "Audit immuable des validations administratives."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Signalements et alertes SOS réels."
+    },
+    "/official_alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/OfficialAlert" },
+      "description": "Diffusions d'alertes officielles."
+    },
+    "/patrol_units/{unitId}": {
+      "schema": { "$ref": "#/entities/PatrolUnit" },
+      "description": "Unités de patrouille réelles."
+    },
+    "/missions/{missionId}": {
+      "schema": { "$ref": "#/entities/Mission" },
+      "description": "Missions d'intervention."
+    },
+    "/complaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/Complaint" },
+      "description": "Plaintes citoyennes enregistrées."
+    },
+    "/summonses/{summonsId}": {
+      "schema": { "$ref": "#/entities/Summons" },
+      "description": "Convocations officielles."
+    },
+    "/fines/{fineId}": {
+      "schema": { "$ref": "#/entities/FineRecord" },
+      "description": "Amendes et contraventions réelles."
+    },
+    "/missing_persons/{personId}": {
+      "schema": { "$ref": "#/entities/MissingPerson" },
+      "description": "Avis de recherche / personnes disparues."
+    },
+    "/vehicles/{vehicleId}": {
+      "schema": { "$ref": "#/entities/VehicleRecord" },
+      "description": "Véhicules recherchés."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Journal immuable d'audit."
+    },
+    "/geo_alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/GeoAlert" },
+      "description": "Alertes géolocalisées filtrées par habilitation provinciale/communale."
+    }
+  }
+}
