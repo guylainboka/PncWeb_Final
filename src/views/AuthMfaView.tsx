@@ -81,7 +81,7 @@ export const AuthMfaView: React.FC = () => {
             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
               shield_lock
             </span>
-            <span>Authentification Supabase — PostgreSQL &amp; RLS</span>
+            <span>Portail Opérationnel Sécurisé</span>
           </span>
           <h1 className="font-display text-display-lg text-on-brand-navy text-balance">
             Centre de Contrôle et de Commandement — RDC
@@ -104,7 +104,7 @@ export const AuthMfaView: React.FC = () => {
               Police Nationale Congolaise — République Démocratique du Congo
             </span>
           </div>
-          <span className="font-mono text-mono-md tabular-nums shrink-0">Supabase Auth</span>
+          <span className="font-mono text-mono-md tabular-nums shrink-0">Centre de Contrôle</span>
         </div>
       </aside>
 
@@ -113,36 +113,27 @@ export const AuthMfaView: React.FC = () => {
         <div className="w-full max-w-md bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-8 flex flex-col gap-5">
           <div className="flex flex-col gap-2">
             <span className="font-label text-label-sm text-light-primary uppercase tracking-wider">
-              Accès sécurisé Supabase
+              Accès sécurisé du personnel
             </span>
             <h2 className="font-headline text-headline-md text-light-on-surface">
               {mode === 'login' ? 'Connexion opérateur' : 'Créer un compte opérateur'}
             </h2>
             <p className="font-body text-body-sm text-light-on-surface-variant">
-              Authentifiez-vous sur votre projet Supabase pour synchroniser les opérations, le
-              référentiel PostGIS et la passerelle mobile en temps réel.
+              Connectez-vous avec votre compte professionnel pour superviser les alertes, les
+              patrouilles et les signalements citoyens en temps réel.
             </p>
           </div>
 
           {!supabaseConfigured && (
             <div
               role="alert"
-              className="p-3.5 rounded-md bg-warning-container text-on-warning-container font-body text-body-sm flex flex-col gap-1.5"
+              className="p-3.5 rounded-md bg-warning-container text-on-warning-container font-body text-body-sm flex flex-col gap-1"
             >
-              <strong className="font-headline text-title-sm">Configuration Supabase requise</strong>
+              <strong className="font-headline text-title-sm">Service en cours d&apos;initialisation</strong>
               <span>
-                Ajoutez <code className="font-mono">VITE_SUPABASE_URL</code> et{' '}
-                <code className="font-mono">VITE_SUPABASE_ANON_KEY</code> dans Paramètres → Secrets,
-                puis exécutez le script SQL dans Supabase.
+                Veuillez contacter l&apos;administrateur du centre de commandement pour activer
+                l&apos;accès à ce poste.
               </span>
-              <a
-                href="/api/schema/supabase"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline font-label text-label-sm w-fit"
-              >
-                Voir le script SQL (db/supabase_web_command.sql)
-              </a>
             </div>
           )}
 
@@ -239,7 +230,7 @@ export const AuthMfaView: React.FC = () => {
               onClick={() => void handleGoogleSignIn()}
               className="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface disabled:opacity-50"
             >
-              OAuth Google (Supabase)
+              Connexion avec Google
             </button>
           </div>
 
@@ -249,8 +240,8 @@ export const AuthMfaView: React.FC = () => {
                 lock
               </span>
               <span>
-                Toutes les requêtes sont protégées par Row Level Security (RLS) sur Supabase
-                PostgreSQL avec votre identifiant utilisateur (<code className="font-mono">auth.uid()</code>).
+                Toutes les opérations et données citoyennes sont protégées par un contrôle
+                d&apos;accès strict réservé au personnel habilité.
               </span>
             </p>
           </div>

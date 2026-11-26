@@ -122,7 +122,7 @@ export const DashboardView: React.FC = () => {
             Tableau de bord &amp; Dispatching
           </h1>
           <p className="font-body text-body-sm text-light-on-surface-variant">
-            Données temps réel Firestore — {activeClearance.label}
+            Supervision en temps réel — {activeClearance.label}
           </p>
         </div>
 
@@ -221,7 +221,7 @@ export const DashboardView: React.FC = () => {
               {totalAlertsCount}
             </p>
             <span className="font-body text-body-sm text-light-on-surface-variant">
-              Synchronisé avec Firestore
+              Synchronisé en temps réel
             </span>
           </article>
 
@@ -381,7 +381,7 @@ export const DashboardView: React.FC = () => {
             {reports.length === 0 ? (
               <div className="rounded-md border border-dashed border-light-outline-variant p-6 text-center flex flex-col items-center gap-2">
                 <p className="font-body text-body-md text-light-on-surface-variant">
-                  Aucun signalement SOS enregistré dans Firestore pour le moment.
+                  Aucun signalement SOS enregistré pour le moment.
                 </p>
                 <button
                   type="button"

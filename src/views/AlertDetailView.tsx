@@ -37,7 +37,7 @@ export const AlertDetailView: React.FC = () => {
         <main className="p-6">
           <div className="bg-light-surface-container-lowest border border-dashed border-light-outline-variant rounded-md p-8 text-center flex flex-col items-center gap-3">
             <p className="font-body text-body-md text-light-on-surface-variant">
-              Aucun signalement sélectionné ou enregistré dans Firestore.
+              Aucun signalement sélectionné pour le moment.
             </p>
             <button
               type="button"

@@ -63,7 +63,7 @@ export const AmendesStatistiquesView: React.FC = () => {
             Amendes &amp; Statistiques
           </h1>
           <p className="font-body text-body-sm text-light-on-surface-variant">
-            Contraventions réelles enregistrées dans Firestore et statistiques calculées en direct
+            Suivi des contraventions et statistiques territoriales en temps réel
           </p>
         </div>
       </header>
@@ -150,7 +150,7 @@ export const AmendesStatistiquesView: React.FC = () => {
                         colSpan={6}
                         className="px-4 py-8 text-center font-body text-body-md text-light-on-surface-variant"
                       >
-                        Aucune contravention enregistrée dans Firestore pour le moment.
+                        Aucune contravention enregistrée pour le moment.
                       </td>
                     </tr>
                   ) : (

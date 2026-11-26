@@ -48,8 +48,17 @@ export interface AlertReport {
 export interface OfficialAlert {
   id: string;
   category: 'Sécurité' | 'Avis' | 'Info';
+  urgency?: 'Critique' | 'Élevé' | 'Normal';
+  zone?: string;
   title: string;
+  subtitle?: string;
   message: string;
+  guidance?: string;
+  contactPhone?: string;
+  imageUrl?: string;
+  pushEnabled?: boolean;
+  pinned?: boolean;
+  expiresLabel?: string;
   publishedAt: string;
 }
 
@@ -59,6 +68,10 @@ export interface MissingPerson {
   photoUrl: string;
   since: string;
   commune: string;
+  ageGender?: string;
+  description?: string;
+  contactPhone?: string;
+  priority?: 'Urgent' | 'Normal';
   found: boolean;
 }
 
@@ -66,7 +79,10 @@ export interface VehicleRecord {
   id?: string;
   plate: string;
   model: string;
-  status: 'Signalé volé' | 'En règle' | 'Amende impayée';
+  photoUrl?: string;
+  lastSeen?: string;
+  notes?: string;
+  status: 'Signalé volé' | 'Contrôle requis' | 'En règle';
 }
 
 export interface Commissariat {
@@ -92,21 +108,32 @@ export interface Complaint {
   id: string;
   reference: string;
   complainant: string;
+  phone?: string;
+  commune?: string;
+  category?: string;
   reason: string;
-  status: 'instruction' | 'traitee';
+  details?: string;
+  priority?: 'Urgente' | 'Normale';
+  attachmentUrl?: string;
+  notes?: string;
+  status: 'instruction' | 'convoquee' | 'traitee';
 }
 
 export interface Summons {
   id: string;
   citizen: string;
   placeAndDate: string;
-  status: 'Notifiée' | 'Confirmée';
+  complaintRef?: string;
+  notes?: string;
+  status: 'Notifiée' | 'Confirmée' | 'Honorée';
 }
 
 export interface ChatMessage {
   id: string;
   sender: 'citizen' | 'operator';
+  senderName?: string;
   text: string;
+  attachmentUrl?: string;
   time: string;
 }
 
@@ -114,6 +141,10 @@ export interface CitizenConversation {
   id: string;
   name: string;
   commune: string;
+  phone?: string;
+  topic?: string;
+  status?: 'ouverte' | 'en_cours' | 'resolue';
+  unreadCount?: number;
   avatarUrl: string;
   online: boolean;
   messages: ChatMessage[];
@@ -122,8 +153,10 @@ export interface CitizenConversation {
 export interface CitizenReview {
   id: string;
   citizen: string;
+  commune?: string;
   rating: number;
   comment: string;
+  response?: string;
 }
 
 export interface FineRecord {
@@ -192,6 +225,30 @@ export interface SecuritySettings {
   officialBroadcastSupervisors: boolean;
   mandatoryMfa: boolean;
   exportPdfCsv: boolean;
+}
+
+export interface ServiceIntegration {
+  id: string;
+  name: string;
+  category: 'Mobile Citoyen' | 'Secours & Pompiers' | 'Santé & Hôpitaux' | 'Sécurité Routière' | 'Administration' | 'Autre Partenaire';
+  organization: string;
+  description: string;
+  endpointHint: string;
+  status: 'actif' | 'pause' | 'attente';
+  canPublishAlerts: boolean;
+  canReceiveSos: boolean;
+  eventsCount: number;
+}
+
+export interface AppPreferences {
+  language: 'fr-CD' | 'ln-CD' | 'sw-CD';
+  timezone: 'Africa/Kinshasa' | 'Africa/Lubumbashi';
+  defaultProvince: string;
+  autoArchiveDays: number;
+  mobilePreviewSize: 'compact' | 'standard' | 'large';
+  pushByDefault: boolean;
+  soundAlerts: boolean;
+  confirmBeforeClose: boolean;
 }
 
 // ============================================================================

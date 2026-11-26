@@ -85,7 +85,7 @@ export const SignalementsSosView: React.FC = () => {
             Gestion des Signalements &amp; SOS
           </h1>
           <p className="font-body text-body-sm text-light-on-surface-variant">
-            Enregistrement Firestore en temps réel, qualification et affectation des patrouilles
+            Réception en temps réel, qualification et affectation des patrouilles
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -266,7 +266,7 @@ export const SignalementsSosView: React.FC = () => {
                   disabled={saving}
                   className="min-h-10 px-5 py-2 rounded-md bg-light-primary-container text-light-on-primary-container font-headline text-label-md hover:bg-light-primary disabled:opacity-60"
                 >
-                  {saving ? 'Enregistrement...' : 'Enregistrer dans Firestore'}
+                  {saving ? 'Enregistrement...' : 'Enregistrer le signalement'}
                 </button>
               </div>
             </form>
@@ -337,7 +337,7 @@ export const SignalementsSosView: React.FC = () => {
                       className="px-4 py-8 text-center font-body text-body-md text-light-on-surface-variant"
                     >
                       Aucun signalement enregistré pour le moment. Utilisez « Nouveau signalement »
-                      pour enregistrer une alerte réelle dans Firestore.
+                      pour enregistrer un nouveau signalement.
                     </td>
                   </tr>
                 ) : (

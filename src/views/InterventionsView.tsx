@@ -45,8 +45,7 @@ export const InterventionsView: React.FC = () => {
             Interventions &amp; Suivi des missions
           </h1>
           <p className="font-body text-body-sm text-light-on-surface-variant">
-            Cycle complet d&apos;affectation, suivi terrain et compte rendu de clôture dans
-            Firestore
+            Cycle complet d&apos;affectation, suivi terrain et compte rendu de clôture
           </p>
         </div>
       </header>
@@ -123,7 +122,7 @@ export const InterventionsView: React.FC = () => {
                         colSpan={4}
                         className="px-4 py-8 text-center font-body text-body-md text-light-on-surface-variant"
                       >
-                        Aucune mission d&apos;intervention enregistrée dans Firestore pour le moment.
+                        Aucune mission d&apos;intervention enregistrée pour le moment.
                       </td>
                     </tr>
                   ) : (

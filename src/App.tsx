@@ -80,7 +80,7 @@ const AppShell: React.FC = () => {
             progress_activity
           </span>
           <p className="font-body text-body-md text-light-on-surface-variant">
-            Vérification de la session Supabase en cours...
+            Ouverture sécurisée du centre de commandement...
           </p>
         </div>
       </div>
@@ -136,14 +136,6 @@ const AppShell: React.FC = () => {
             className="bg-warning-container text-on-warning-container px-6 py-3 border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-3"
           >
             <span className="font-body text-body-sm">{schemaNotice}</span>
-            <a
-              href="/api/schema/supabase"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-label text-label-sm underline shrink-0"
-            >
-              Ouvrir le SQL Supabase
-            </a>
           </div>
         )}
         {renderScreen()}

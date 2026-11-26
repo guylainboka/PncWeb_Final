@@ -43,8 +43,7 @@ export const GestionAgentsView: React.FC = () => {
             Gestion des opérateurs &amp; habilitations
           </h1>
           <p className="font-body text-body-sm text-light-on-surface-variant">
-            Comptes réels authentifiés via Supabase Auth et synchronisés dans PostgreSQL
-            (pnc_operators)
+            Comptes du personnel habilité et affectations provinciales ou communales
           </p>
         </div>
       </header>
@@ -88,7 +87,7 @@ export const GestionAgentsView: React.FC = () => {
                       colSpan={5}
                       className="px-4 py-8 text-center font-body text-body-md text-light-on-surface-variant"
                     >
-                      Aucun utilisateur enregistré dans Supabase pour le moment.
+                      Aucun opérateur enregistré pour le moment.
                     </td>
                   </tr>
                 ) : (
@@ -168,7 +167,9 @@ export const GestionAgentsView: React.FC = () => {
               </p>
               <form onSubmit={(e) => void handleSaveAccess(e)} className="flex flex-col gap-3">
                 <label className="flex flex-col gap-1">
-                  <span className="font-label text-label-md text-light-on-surface">Rôle RBAC</span>
+                  <span className="font-label text-label-md text-light-on-surface">
+                    Niveau d&apos;habilitation
+                  </span>
                   <select
                     value={editRole}
                     onChange={(e) => setEditRole(e.target.value as OperatorRole)}
@@ -238,8 +239,8 @@ export const GestionAgentsView: React.FC = () => {
                 Enrôlement des nouveaux utilisateurs
               </h2>
               <p className="font-body text-body-sm text-light-on-surface-variant">
-                Les comptes factices ne sont plus autorisés. Chaque nouvel opérateur s&apos;enregistre
-                automatiquement dans Firestore lors de sa première connexion Google vérifiée.
+                Les nouveaux comptes opérateurs sont enregistrés automatiquement lors de leur
+                première connexion vérifiée.
               </p>
               <p className="font-body text-body-sm text-light-on-surface-variant">
                 {isAdminUser

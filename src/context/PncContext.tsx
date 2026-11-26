@@ -11,7 +11,9 @@ import {
 import type {
   AgentAccount,
   AlertReport,
+  AppPreferences,
   AuditLogEntry,
+  ChatMessage,
   CitizenConversation,
   CitizenReview,
   CommandGatewayStatus,
@@ -33,6 +35,7 @@ import type {
   ReportStatusKey,
   ScreenId,
   SecuritySettings,
+  ServiceIntegration,
   Summons,
   UnitStatus,
   ValidationAuditLog,
@@ -46,6 +49,90 @@ export interface OperatorUser {
   email: string;
   displayName: string;
   emailVerified: boolean;
+}
+
+export interface CreateReportInput {
+  typeLabel: string;
+  isSos: boolean;
+  provinceCode: string;
+  commune: string;
+  location: string;
+  priority: 'Critique' | 'Élevée' | 'Normale';
+  reporter: string;
+  gps: string;
+  nearestStation: string;
+  description: string;
+}
+
+export interface CreateFineInput {
+  plate: string;
+  offense: string;
+  amountFc: number;
+}
+
+export interface PublishOfficialAlertInput {
+  category: OfficialAlert['category'];
+  urgency: NonNullable<OfficialAlert['urgency']>;
+  zone: string;
+  title: string;
+  subtitle?: string;
+  message: string;
+  guidance?: string;
+  contactPhone?: string;
+  imageUrl?: string;
+  pushEnabled?: boolean;
+  pinned?: boolean;
+  expiresLabel?: string;
+}
+
+export interface CreateMissingPersonInput {
+  name: string;
+  commune: string;
+  since: string;
+  photoUrl?: string;
+  ageGender?: string;
+  description?: string;
+  contactPhone?: string;
+  priority?: 'Urgent' | 'Normal';
+}
+
+export interface CreateVehicleInput {
+  plate: string;
+  model: string;
+  status: VehicleRecord['status'];
+  photoUrl?: string;
+  lastSeen?: string;
+  notes?: string;
+}
+
+export interface CreateComplaintInput {
+  complainant: string;
+  reason: string;
+  phone?: string;
+  commune?: string;
+  category?: string;
+  details?: string;
+  priority?: 'Urgente' | 'Normale';
+  attachmentUrl?: string;
+}
+
+export interface CreateConversationInput {
+  name: string;
+  commune: string;
+  phone?: string;
+  topic: string;
+  initialMessage: string;
+  sender?: 'citizen' | 'operator';
+}
+
+export interface CreateServiceIntegrationInput {
+  name: string;
+  category: ServiceIntegration['category'];
+  organization: string;
+  description: string;
+  endpointHint?: string;
+  canPublishAlerts: boolean;
+  canReceiveSos: boolean;
 }
 
 interface PncState {
@@ -67,30 +154,92 @@ interface PncState {
   agents: AgentAccount[];
   auditLogs: AuditLogEntry[];
   securitySettings: SecuritySettings;
+  appPreferences: AppPreferences;
+  serviceIntegrations: ServiceIntegration[];
   geoFacilities: GeoFacility[];
   importBatches: ImportBatchSummary[];
   duplicateCandidates: DuplicateCandidate[];
   validationLogs: ValidationAuditLog[];
 }
 
-export interface CreateReportInput {
-  typeLabel: string;
-  isSos: boolean;
-  provinceCode: string;
-  commune: string;
-  location: string;
-  priority: 'Critique' | 'Élevée' | 'Normale';
-  reporter: string;
-  gps: string;
-  nearestStation: string;
-  description: string;
-}
+const DEFAULT_APP_PREFERENCES: AppPreferences = {
+  language: 'fr-CD',
+  timezone: 'Africa/Kinshasa',
+  defaultProvince: 'CD10',
+  autoArchiveDays: 30,
+  mobilePreviewSize: 'standard',
+  pushByDefault: true,
+  soundAlerts: true,
+  confirmBeforeClose: true,
+};
 
-export interface CreateFineInput {
-  plate: string;
-  offense: string;
-  amountFc: number;
-}
+const DEFAULT_PARTNER_SERVICES: ServiceIntegration[] = [
+  {
+    id: 'srv-mobile-citoyen',
+    name: 'Application Mobile Citoyenne',
+    category: 'Mobile Citoyen',
+    organization: 'Police Nationale Congolaise',
+    description:
+      'Diffusion en direct des alertes officielles, avis de disparition, signalements SOS et messagerie citoyenne.',
+    endpointHint: 'Canal Mobile Officiel',
+    status: 'actif',
+    canPublishAlerts: true,
+    canReceiveSos: true,
+    eventsCount: 0,
+  },
+  {
+    id: 'srv-protection-civile',
+    name: 'Protection Civile & Sapeurs-Pompiers',
+    category: 'Secours & Pompiers',
+    organization: "Ministère de l'Intérieur & Sécurité",
+    description:
+      'Transmission instantanée des urgences incendie, inondations et catastrophes naturelles vers les casernes.',
+    endpointHint: 'Liaison Secours 118',
+    status: 'actif',
+    canPublishAlerts: false,
+    canReceiveSos: true,
+    eventsCount: 0,
+  },
+  {
+    id: 'srv-samu-hopitaux',
+    name: 'Urgences Médicales & Hôpitaux de Référence',
+    category: 'Santé & Hôpitaux',
+    organization: 'Réseau Hospitalier National',
+    description:
+      'Coordination des évacuations sanitaires et orientation vers les structures de santé les plus proches.',
+    endpointHint: 'Coordination Médicale',
+    status: 'actif',
+    canPublishAlerts: false,
+    canReceiveSos: true,
+    eventsCount: 0,
+  },
+  {
+    id: 'srv-securite-routiere',
+    name: 'Commission Nationale de Prévention Routière',
+    category: 'Sécurité Routière',
+    organization: 'CNPR / Police de Circulation',
+    description:
+      'Partage des avis de véhicules recherchés, accidents majeurs et alertes de circulation sur les grands axes.',
+    endpointHint: 'Réseau Circulation',
+    status: 'actif',
+    canPublishAlerts: true,
+    canReceiveSos: true,
+    eventsCount: 0,
+  },
+  {
+    id: 'srv-gouvernorats',
+    name: 'Gouvernorats & Maisons Communales',
+    category: 'Administration',
+    organization: 'Administration Territoriale (26 provinces)',
+    description:
+      'Relais des communiqués civiques locaux, arrêtés provinciaux et campagnes de prévention de quartier.',
+    endpointHint: 'Portail Territorial',
+    status: 'pause',
+    canPublishAlerts: true,
+    canReceiveSos: false,
+    eventsCount: 0,
+  },
+];
 
 interface PncContextValue extends PncState {
   isAuthenticated: boolean;
@@ -115,7 +264,7 @@ interface PncContextValue extends PncState {
   signOutCloud: () => Promise<void>;
   logout: () => Promise<void>;
   navigate: (screen: ScreenId, opts?: { alertRef?: string; missionId?: string }) => void;
-  // Real Supabase Operational Actions
+  // Operational Actions
   createReport: (input: CreateReportInput) => Promise<void>;
   dispatchPatrolFromDashboard: (reference: string, unitLabel: string) => Promise<void>;
   updateReportStatus: (
@@ -130,30 +279,45 @@ interface PncContextValue extends PncState {
     logMessage: string
   ) => Promise<void>;
   addAlertObservation: (reference: string, text: string) => void;
-  publishOfficialAlert: (
-    category: OfficialAlert['category'],
-    title: string,
-    message: string
-  ) => Promise<void>;
+  publishOfficialAlert: (input: PublishOfficialAlertInput) => Promise<void>;
   removeOfficialAlert: (id: string) => Promise<void>;
-  createMissingPerson: (
-    name: string,
-    commune: string,
-    since: string,
-    photoUrl?: string
-  ) => Promise<void>;
+  createMissingPerson: (input: CreateMissingPersonInput) => Promise<void>;
   markMissingPersonFound: (id: string) => Promise<void>;
-  createVehicleRecord: (
-    plate: string,
-    model: string,
-    status: VehicleRecord['status']
-  ) => Promise<void>;
+  createVehicleRecord: (input: CreateVehicleInput) => Promise<void>;
+  updateVehicleStatus: (id: string, status: VehicleRecord['status']) => Promise<void>;
   createPatrolUnit: (callsign: string, leader: string, sector: string) => Promise<void>;
   updatePatrolUnitStatus: (id: string, status: UnitStatus) => Promise<void>;
-  createComplaint: (complainant: string, reason: string) => Promise<void>;
-  updateComplaintStatus: (id: string, status: 'instruction' | 'traitee') => Promise<void>;
-  issueSummons: (citizen: string, placeAndDate: string) => Promise<void>;
-  sendChatReply: (conversationId: string, text: string) => void;
+  createComplaint: (input: CreateComplaintInput) => Promise<void>;
+  updateComplaintStatus: (
+    id: string,
+    status: Complaint['status'],
+    notes?: string
+  ) => Promise<void>;
+  issueSummons: (
+    citizen: string,
+    placeAndDate: string,
+    complaintRef?: string,
+    notes?: string
+  ) => Promise<void>;
+  updateSummonsStatus: (id: string, status: Summons['status']) => Promise<void>;
+  createConversation: (input: CreateConversationInput) => Promise<string>;
+  sendChatReply: (
+    conversationId: string,
+    text: string,
+    attachmentUrl?: string,
+    sender?: 'operator' | 'citizen'
+  ) => Promise<void>;
+  updateConversationStatus: (
+    conversationId: string,
+    status: NonNullable<CitizenConversation['status']>
+  ) => Promise<void>;
+  createCitizenReview: (input: {
+    citizen: string;
+    commune?: string;
+    rating: number;
+    comment: string;
+  }) => Promise<void>;
+  replyToCitizenReview: (id: string, response: string) => Promise<void>;
   createFine: (input: CreateFineInput) => Promise<void>;
   markFinePaid: (id: string) => Promise<void>;
   createMission: (alertRef: string, team: string, sector: string) => Promise<void>;
@@ -164,6 +328,22 @@ interface PncContextValue extends PncState {
     updates: Partial<Pick<AgentAccount, 'role' | 'provinceCode' | 'communeName' | 'active'>>
   ) => Promise<void>;
   toggleSecuritySetting: (key: keyof SecuritySettings) => void;
+  // Account, Application Preferences & Connected Partner Services
+  updateOwnProfile: (updates: {
+    displayName: string;
+    provinceCode?: string;
+    communeName?: string;
+  }) => Promise<void>;
+  updateOwnPassword: (newPassword: string) => Promise<void>;
+  updateAppPreferences: (updates: Partial<AppPreferences>) => Promise<void>;
+  addServiceIntegration: (input: CreateServiceIntegrationInput) => Promise<void>;
+  updateServiceIntegration: (
+    id: string,
+    updates: Partial<
+      Pick<ServiceIntegration, 'status' | 'canPublishAlerts' | 'canReceiveSos' | 'description'>
+    >
+  ) => Promise<void>;
+  removeServiceIntegration: (id: string) => Promise<void>;
   // National Geospatial Repository Actions
   ingestGeoBatch: (
     batch: ImportBatchSummary,
@@ -223,6 +403,16 @@ function makeDocId(prefix: string): string {
   return `${prefix}-${Date.now()}-${rand}`.replace(/[^a-zA-Z0-9_-]/g, '-');
 }
 
+function isMissingRelationError(err: { code?: string; message?: string } | null | undefined): boolean {
+  if (!err) return false;
+  return (
+    err.code === '42P01' ||
+    err.code === 'PGRST205' ||
+    (err.message ?? '').includes('does not exist') ||
+    (err.message ?? '').includes('schema cache')
+  );
+}
+
 function getInitialEmptyState(): PncState {
   return {
     activeScreen: 'dashboard',
@@ -243,6 +433,8 @@ function getInitialEmptyState(): PncState {
     agents: [],
     auditLogs: [],
     securitySettings: DEFAULT_SECURITY_SETTINGS,
+    appPreferences: DEFAULT_APP_PREFERENCES,
+    serviceIntegrations: DEFAULT_PARTNER_SERVICES,
     geoFacilities: [],
     importBatches: [],
     duplicateCandidates: [],
@@ -320,7 +512,6 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const loadAllOperationalData = async (uid: string, userEmail: string, userDisplayName: string) => {
     if (!isSupabaseConfigured) return;
 
-    // 1. Ensure operator profile exists in pnc_operators
     const { data: existingOp, error: opErr } = await supabase
       .from('pnc_operators')
       .select('*')
@@ -328,9 +519,9 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       .maybeSingle();
 
     if (opErr) {
-      if (opErr.code === '42P01' || opErr.message.includes('does not exist')) {
+      if (isMissingRelationError(opErr)) {
         setSchemaNotice(
-          'Les tables Supabase ne sont pas encore créées. Exécutez db/supabase_web_command.sql dans le SQL Editor de Supabase.'
+          "L'espace de stockage du centre est en attente d'initialisation par l'administrateur."
         );
         return;
       }
@@ -346,14 +537,6 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           commune_name: 'ALL',
           active: true,
         });
-      } else {
-        await supabase
-          .from('pnc_operators')
-          .update({
-            display_name: userDisplayName.slice(0, 120),
-            updated_at: new Date().toISOString(),
-          })
-          .eq('uid', uid);
       }
     }
 
@@ -372,6 +555,11 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       missingRes,
       vehiclesRes,
       auditsRes,
+      convsRes,
+      chatMsgsRes,
+      reviewsRes,
+      servicesRes,
+      prefsRes,
     ] = await Promise.all([
       supabase.from('pnc_operators').select('*').order('created_at', { ascending: false }),
       supabase.from('pnc_facilities').select('*').order('created_at', { ascending: false }),
@@ -394,6 +582,14 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         .select('*')
         .order('created_at', { ascending: false })
         .limit(100),
+      supabase.from('pnc_conversations').select('*').order('updated_at', { ascending: false }),
+      supabase.from('pnc_chat_messages').select('*').order('created_at', { ascending: true }),
+      supabase.from('pnc_citizen_reviews').select('*').order('created_at', { ascending: false }),
+      supabase
+        .from('pnc_service_integrations')
+        .select('*')
+        .order('created_at', { ascending: false }),
+      supabase.from('pnc_app_preferences').select('*').eq('uid', uid).maybeSingle(),
     ]);
 
     const agents: AgentAccount[] = (operatorsRes.data ?? []).map((row) => {
@@ -436,7 +632,7 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       address: String(row.address ?? ''),
       latitude: Number(row.latitude ?? -4.32),
       longitude: Number(row.longitude ?? 15.31),
-      sourceCode: String(row.source_code ?? 'OSM_GEOFABRIK'),
+      sourceCode: String(row.source_code ?? 'PNC_OFFICIEL'),
       importBatchId: String(row.import_batch_id ?? ''),
       originType: (row.origin_type as GeoFacility['originType']) ?? 'communautaire_osm',
       isOfficialPnc: Boolean(row.is_official_pnc),
@@ -497,8 +693,17 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const officialAlerts: OfficialAlert[] = (officialRes.data ?? []).map((row) => ({
       id: String(row.id),
       category: (row.category as OfficialAlert['category']) ?? 'Info',
+      urgency: (row.urgency as OfficialAlert['urgency']) ?? 'Élevé',
+      zone: String(row.zone ?? 'Toutes les provinces'),
       title: String(row.title ?? ''),
+      subtitle: String(row.subtitle ?? ''),
       message: String(row.message ?? ''),
+      guidance: String(row.guidance ?? ''),
+      contactPhone: String(row.contact_phone ?? '112'),
+      imageUrl: String(row.image_url ?? ''),
+      pushEnabled: row.push_enabled !== false,
+      pinned: Boolean(row.pinned),
+      expiresLabel: String(row.expires_label ?? '48 heures'),
       publishedAt: String(row.published_at ?? ''),
     }));
 
@@ -525,7 +730,14 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       id: String(row.id),
       reference: String(row.reference ?? ''),
       complainant: String(row.citizen ?? ''),
+      phone: String(row.phone ?? ''),
+      commune: String(row.commune ?? ''),
+      category: String(row.category ?? 'Général'),
       reason: String(row.subject ?? ''),
+      details: String(row.details ?? ''),
+      priority: (row.priority as Complaint['priority']) ?? 'Normale',
+      attachmentUrl: String(row.attachment_url ?? ''),
+      notes: String(row.notes ?? ''),
       status: (row.status as Complaint['status']) ?? 'instruction',
     }));
 
@@ -533,6 +745,8 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       id: String(row.id),
       citizen: String(row.citizen ?? ''),
       placeAndDate: String(row.place_and_date ?? ''),
+      complaintRef: String(row.complaint_ref ?? ''),
+      notes: String(row.notes ?? ''),
       status: (row.status as Summons['status']) ?? 'Notifiée',
     }));
 
@@ -552,9 +766,13 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return {
         id: String(row.id),
         name: String(row.name ?? ''),
-        photoUrl: '',
+        photoUrl: String(row.photo_url ?? ''),
         since: sincePart || '-',
         commune: communePart || '-',
+        ageGender: String(row.age_gender ?? ''),
+        description: String(row.description ?? ''),
+        contactPhone: String(row.contact_phone ?? '112'),
+        priority: (row.priority as MissingPerson['priority']) ?? 'Urgent',
         found: Boolean(row.found),
       };
     });
@@ -563,6 +781,9 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       id: String(row.id),
       plate: String(row.plate ?? ''),
       model: String(row.model ?? ''),
+      photoUrl: String(row.photo_url ?? ''),
+      lastSeen: String(row.last_seen ?? ''),
+      notes: String(row.notes ?? ''),
       status: (row.status_label as VehicleRecord['status']) ?? 'Signalé volé',
     }));
 
@@ -572,6 +793,82 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       operator: String(row.operator ?? ''),
       action: String(row.action ?? ''),
     }));
+
+    const messagesByConv = new Map<string, ChatMessage[]>();
+    if (!chatMsgsRes.error && Array.isArray(chatMsgsRes.data)) {
+      for (const row of chatMsgsRes.data) {
+        const convId = String(row.conversation_id ?? '');
+        const list = messagesByConv.get(convId) ?? [];
+        list.push({
+          id: String(row.id),
+          sender: (row.sender as ChatMessage['sender']) ?? 'citizen',
+          senderName: String(row.sender_name ?? ''),
+          text: String(row.text ?? ''),
+          attachmentUrl: String(row.attachment_url ?? '') || undefined,
+          time: String(row.time_label ?? ''),
+        });
+        messagesByConv.set(convId, list);
+      }
+    }
+
+    const loadedConversations: CitizenConversation[] | null = !convsRes.error
+      ? (convsRes.data ?? []).map((row) => ({
+          id: String(row.id),
+          name: String(row.name ?? 'Citoyen'),
+          commune: String(row.commune ?? 'Kinshasa'),
+          phone: String(row.phone ?? ''),
+          topic: String(row.topic ?? 'Assistance citoyenne'),
+          status: (row.status as CitizenConversation['status']) ?? 'ouverte',
+          unreadCount: Number(row.unread_count ?? 0),
+          avatarUrl: '',
+          online: row.online !== false,
+          messages: messagesByConv.get(String(row.id)) ?? [],
+        }))
+      : null;
+
+    const loadedReviews: CitizenReview[] | null = !reviewsRes.error
+      ? (reviewsRes.data ?? []).map((row) => ({
+          id: String(row.id),
+          citizen: String(row.citizen ?? 'Citoyen'),
+          commune: String(row.commune ?? ''),
+          rating: Number(row.rating ?? 5),
+          comment: String(row.comment ?? ''),
+          response: String(row.response ?? ''),
+        }))
+      : null;
+
+    const loadedServices: ServiceIntegration[] | null =
+      !servicesRes.error && (servicesRes.data ?? []).length > 0
+        ? (servicesRes.data ?? []).map((row) => ({
+            id: String(row.id),
+            name: String(row.name ?? ''),
+            category: (row.category as ServiceIntegration['category']) ?? 'Autre Partenaire',
+            organization: String(row.organization ?? ''),
+            description: String(row.description ?? ''),
+            endpointHint: String(row.endpoint_hint ?? ''),
+            status: (row.status as ServiceIntegration['status']) ?? 'actif',
+            canPublishAlerts: Boolean(row.can_publish_alerts),
+            canReceiveSos: row.can_receive_sos !== false,
+            eventsCount: Number(row.events_count ?? 0),
+          }))
+        : null;
+
+    const loadedPreferences: AppPreferences | null =
+      !prefsRes.error && prefsRes.data
+        ? {
+            language: (prefsRes.data.language as AppPreferences['language']) ?? 'fr-CD',
+            timezone:
+              (prefsRes.data.timezone as AppPreferences['timezone']) ?? 'Africa/Kinshasa',
+            defaultProvince: String(prefsRes.data.default_province ?? 'CD10'),
+            autoArchiveDays: Number(prefsRes.data.auto_archive_days ?? 30),
+            mobilePreviewSize:
+              (prefsRes.data.mobile_preview_size as AppPreferences['mobilePreviewSize']) ??
+              'standard',
+            pushByDefault: prefsRes.data.push_by_default !== false,
+            soundAlerts: prefsRes.data.sound_alerts !== false,
+            confirmBeforeClose: prefsRes.data.confirm_before_close !== false,
+          }
+        : null;
 
     setState((prev) => ({
       ...prev,
@@ -598,6 +895,11 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       missingPersons,
       vehicles,
       auditLogs,
+      conversations: loadedConversations !== null ? loadedConversations : prev.conversations,
+      reviews: loadedReviews !== null ? loadedReviews : prev.reviews,
+      serviceIntegrations:
+        loadedServices !== null ? loadedServices : prev.serviceIntegrations,
+      appPreferences: loadedPreferences !== null ? loadedPreferences : prev.appPreferences,
     }));
   };
 
@@ -608,17 +910,13 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     const channel = supabase
       .channel('pnc-command-sync')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public' },
-        () => {
-          void loadAllOperationalData(
-            currentUser.uid,
-            currentUser.email,
-            currentUser.displayName
-          );
-        }
-      )
+      .on('postgres_changes', { event: '*', schema: 'public' }, () => {
+        void loadAllOperationalData(
+          currentUser.uid,
+          currentUser.email,
+          currentUser.displayName
+        );
+      })
       .subscribe();
 
     const pollTimer = window.setInterval(() => {
@@ -647,7 +945,7 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       action: action.slice(0, 300),
       created_by_uid: currentUser.uid,
     });
-    if (error) {
+    if (error && !isMissingRelationError(error)) {
       handleSupabaseError(error, OperationType.CREATE, 'pnc_audit_logs');
     }
   };
@@ -655,13 +953,13 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const signInWithPassword = async (email: string, password: string) => {
     setAuthError(null);
     if (!isSupabaseConfigured) {
-      const msg = 'Variables VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY manquantes.';
+      const msg = "Le portail est en cours de configuration. Contactez l'administrateur du centre.";
       setAuthError(msg);
       throw new Error(msg);
     }
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     if (error) {
-      setAuthError(error.message);
+      setAuthError('Identifiants invalides ou accès non autorisé.');
       throw error;
     }
   };
@@ -669,7 +967,7 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const signUpWithEmail = async (email: string, password: string, fullName: string) => {
     setAuthError(null);
     if (!isSupabaseConfigured) {
-      const msg = 'Variables VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY manquantes.';
+      const msg = "Le portail est en cours de configuration. Contactez l'administrateur du centre.";
       setAuthError(msg);
       throw new Error(msg);
     }
@@ -682,7 +980,7 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       },
     });
     if (error) {
-      setAuthError(error.message);
+      setAuthError("Impossible de créer le compte pour le moment. Vérifiez l'adresse e-mail.");
       throw error;
     }
     return { needsConfirmation: !data.session };
@@ -691,7 +989,7 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const signInWithGoogle = async () => {
     setAuthError(null);
     if (!isSupabaseConfigured) {
-      const msg = 'Variables VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY manquantes.';
+      const msg = "Le portail est en cours de configuration. Contactez l'administrateur du centre.";
       setAuthError(msg);
       throw new Error(msg);
     }
@@ -702,7 +1000,7 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       },
     });
     if (error) {
-      setAuthError(error.message);
+      setAuthError('Connexion professionnelle temporairement indisponible.');
       throw error;
     }
   };
@@ -829,47 +1127,126 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     void writeAuditLog(`Observation sur ${reference} : ${text}`).then(() => reloadNow());
   };
 
-  const publishOfficialAlert = async (
-    category: OfficialAlert['category'],
-    title: string,
-    message: string
-  ) => {
+  const publishOfficialAlert = async (input: PublishOfficialAlertInput) => {
     if (!currentUser) return;
     const id = makeDocId('off');
-    const { error } = await supabase.from('pnc_official_alerts').insert({
+    const publishedAt = nowDateTimeLabel();
+
+    const richPayload = {
       id,
-      category,
-      title: title.slice(0, 180),
-      message: message.slice(0, 1000),
-      published_at: nowDateTimeLabel(),
+      category: input.category,
+      urgency: input.urgency,
+      zone: input.zone.slice(0, 140),
+      title: input.title.slice(0, 180),
+      subtitle: (input.subtitle ?? '').slice(0, 200),
+      message: input.message.slice(0, 1500),
+      guidance: (input.guidance ?? '').slice(0, 600),
+      contact_phone: (input.contactPhone ?? '112').slice(0, 40),
+      image_url: input.imageUrl ?? '',
+      push_enabled: input.pushEnabled !== false,
+      pinned: Boolean(input.pinned),
+      expires_label: (input.expiresLabel ?? '48 heures').slice(0, 60),
+      published_at: publishedAt,
       created_by_uid: currentUser.uid,
-    });
-    if (error) handleSupabaseError(error, OperationType.CREATE, 'pnc_official_alerts');
-    await writeAuditLog(`Publication alerte officielle « ${title} »`);
-    await reloadNow();
+    };
+
+    const { error } = await supabase.from('pnc_official_alerts').insert(richPayload);
+    if (error) {
+      // Fallback to base columns if rich columns aren't migrated yet
+      const { error: baseErr } = await supabase.from('pnc_official_alerts').insert({
+        id,
+        category: input.category,
+        title: input.title.slice(0, 180),
+        message: input.message.slice(0, 1000),
+        published_at: publishedAt,
+        created_by_uid: currentUser.uid,
+      });
+      if (baseErr) handleSupabaseError(baseErr, OperationType.CREATE, 'pnc_official_alerts');
+      setState((prev) => ({
+        ...prev,
+        officialAlerts: [
+          {
+            id,
+            category: input.category,
+            urgency: input.urgency,
+            zone: input.zone,
+            title: input.title,
+            subtitle: input.subtitle,
+            message: input.message,
+            guidance: input.guidance,
+            contactPhone: input.contactPhone,
+            imageUrl: input.imageUrl,
+            pushEnabled: input.pushEnabled,
+            pinned: input.pinned,
+            expiresLabel: input.expiresLabel,
+            publishedAt,
+          },
+          ...prev.officialAlerts,
+        ],
+      }));
+    } else {
+      await reloadNow();
+    }
+    await writeAuditLog(`Publication alerte officielle « ${input.title} » (${input.zone})`);
   };
 
   const removeOfficialAlert = async (id: string) => {
     if (!currentUser) return;
     const { error } = await supabase.from('pnc_official_alerts').delete().eq('id', id);
     if (error) handleSupabaseError(error, OperationType.DELETE, 'pnc_official_alerts');
-    await writeAuditLog(`Suppression alerte officielle ${id}`);
+    await writeAuditLog(`Retrait alerte officielle (${id})`);
     await reloadNow();
   };
 
-  const createMissingPerson = async (name: string, commune: string, since: string) => {
+  const createMissingPerson = async (input: CreateMissingPersonInput) => {
     if (!currentUser) return;
     const id = makeDocId('mp');
+    const details = `${input.since} · ${input.commune}`.slice(0, 300);
+
     const { error } = await supabase.from('pnc_missing_persons').insert({
       id,
-      name: name.slice(0, 140),
-      details: `${since} · ${commune}`.slice(0, 300),
+      name: input.name.slice(0, 140),
+      details,
+      photo_url: input.photoUrl ?? '',
+      age_gender: (input.ageGender ?? '').slice(0, 80),
+      description: (input.description ?? '').slice(0, 800),
+      contact_phone: (input.contactPhone ?? '112').slice(0, 40),
+      priority: input.priority ?? 'Urgent',
       found: false,
       created_by_uid: currentUser.uid,
     });
-    if (error) handleSupabaseError(error, OperationType.CREATE, 'pnc_missing_persons');
-    await writeAuditLog(`Enregistrement avis de disparition : ${name}`);
-    await reloadNow();
+
+    if (error) {
+      const { error: baseErr } = await supabase.from('pnc_missing_persons').insert({
+        id,
+        name: input.name.slice(0, 140),
+        details,
+        found: false,
+        created_by_uid: currentUser.uid,
+      });
+      if (baseErr) handleSupabaseError(baseErr, OperationType.CREATE, 'pnc_missing_persons');
+      setState((prev) => ({
+        ...prev,
+        missingPersons: [
+          {
+            id,
+            name: input.name,
+            commune: input.commune,
+            since: input.since,
+            photoUrl: input.photoUrl ?? '',
+            ageGender: input.ageGender,
+            description: input.description,
+            contactPhone: input.contactPhone,
+            priority: input.priority ?? 'Urgent',
+            found: false,
+          },
+          ...prev.missingPersons,
+        ],
+      }));
+    } else {
+      await reloadNow();
+    }
+    await writeAuditLog(`Publication avis de disparition : ${input.name}`);
   };
 
   const markMissingPersonFound = async (id: string) => {
@@ -883,22 +1260,42 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     await reloadNow();
   };
 
-  const createVehicleRecord = async (
-    plate: string,
-    model: string,
-    status: VehicleRecord['status']
-  ) => {
+  const createVehicleRecord = async (input: CreateVehicleInput) => {
     if (!currentUser) return;
     const id = makeDocId('veh');
+    const plate = input.plate.toUpperCase().slice(0, 40);
     const { error } = await supabase.from('pnc_vehicles').insert({
       id,
-      plate: plate.toUpperCase().slice(0, 40),
-      model: model.slice(0, 120),
-      status_label: status.slice(0, 80),
+      plate,
+      model: input.model.slice(0, 120),
+      status_label: input.status.slice(0, 80),
+      photo_url: input.photoUrl ?? '',
+      last_seen: (input.lastSeen ?? '').slice(0, 140),
+      notes: (input.notes ?? '').slice(0, 400),
       created_by_uid: currentUser.uid,
     });
-    if (error) handleSupabaseError(error, OperationType.CREATE, 'pnc_vehicles');
-    await writeAuditLog(`Véhicule enregistré : ${plate.toUpperCase()} (${status})`);
+    if (error) {
+      const { error: baseErr } = await supabase.from('pnc_vehicles').insert({
+        id,
+        plate,
+        model: input.model.slice(0, 120),
+        status_label: input.status.slice(0, 80),
+        created_by_uid: currentUser.uid,
+      });
+      if (baseErr) handleSupabaseError(baseErr, OperationType.CREATE, 'pnc_vehicles');
+    }
+    await writeAuditLog(`Véhicule enregistré : ${plate} (${input.status})`);
+    await reloadNow();
+  };
+
+  const updateVehicleStatus = async (id: string, status: VehicleRecord['status']) => {
+    if (!currentUser) return;
+    const { error } = await supabase
+      .from('pnc_vehicles')
+      .update({ status_label: status })
+      .eq('id', id);
+    if (error) handleSupabaseError(error, OperationType.UPDATE, 'pnc_vehicles');
+    await writeAuditLog(`Statut véhicule ${id} -> ${status}`);
     await reloadNow();
   };
 
@@ -930,64 +1327,304 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     await reloadNow();
   };
 
-  const createComplaint = async (complainant: string, reason: string) => {
+  const createComplaint = async (input: CreateComplaintInput) => {
     if (!currentUser) return;
     const id = makeDocId('cmp');
     const reference = `PL-${new Date().getFullYear()}-${String(Date.now()).slice(-5)}`;
     const { error } = await supabase.from('pnc_complaints').insert({
       id,
       reference,
-      citizen: complainant.slice(0, 140),
-      subject: reason.slice(0, 240),
+      citizen: input.complainant.slice(0, 140),
+      phone: (input.phone ?? '').slice(0, 40),
+      commune: (input.commune ?? '').slice(0, 100),
+      category: (input.category ?? 'Général').slice(0, 80),
+      subject: input.reason.slice(0, 240),
+      details: (input.details ?? '').slice(0, 1500),
+      priority: input.priority ?? 'Normale',
+      attachment_url: input.attachmentUrl ?? '',
+      notes: '',
       status: 'instruction',
       created_by_uid: currentUser.uid,
     });
-    if (error) handleSupabaseError(error, OperationType.CREATE, 'pnc_complaints');
-    await writeAuditLog(`Enregistrement plainte ${reference}`);
+    if (error) {
+      const { error: baseErr } = await supabase.from('pnc_complaints').insert({
+        id,
+        reference,
+        citizen: input.complainant.slice(0, 140),
+        subject: input.reason.slice(0, 240),
+        status: 'instruction',
+        created_by_uid: currentUser.uid,
+      });
+      if (baseErr) handleSupabaseError(baseErr, OperationType.CREATE, 'pnc_complaints');
+    }
+    await writeAuditLog(`Enregistrement plainte ${reference} (${input.complainant})`);
     await reloadNow();
   };
 
-  const updateComplaintStatus = async (id: string, status: 'instruction' | 'traitee') => {
+  const updateComplaintStatus = async (
+    id: string,
+    status: Complaint['status'],
+    notes?: string
+  ) => {
     if (!currentUser) return;
-    const { error } = await supabase
-      .from('pnc_complaints')
-      .update({ status, updated_at: new Date().toISOString() })
-      .eq('id', id);
-    if (error) handleSupabaseError(error, OperationType.UPDATE, 'pnc_complaints');
-    await writeAuditLog(`Plainte ${id} -> ${status}`);
-    await reloadNow();
+    const payload: Record<string, unknown> = {
+      status,
+      updated_at: new Date().toISOString(),
+    };
+    if (notes !== undefined) {
+      payload.notes = notes.slice(0, 1200);
+    }
+    const { error } = await supabase.from('pnc_complaints').update(payload).eq('id', id);
+    if (error) {
+      // Fallback if 'convoquee' constraint or 'notes' column isn't updated yet
+      const fallbackStatus = status === 'convoquee' ? 'instruction' : status;
+      const { error: baseErr } = await supabase
+        .from('pnc_complaints')
+        .update({ status: fallbackStatus, updated_at: new Date().toISOString() })
+        .eq('id', id);
+      if (baseErr) handleSupabaseError(baseErr, OperationType.UPDATE, 'pnc_complaints');
+      setState((prev) => ({
+        ...prev,
+        complaints: prev.complaints.map((c) =>
+          c.id === id ? { ...c, status, ...(notes !== undefined ? { notes } : {}) } : c
+        ),
+      }));
+    } else {
+      await reloadNow();
+    }
+    await writeAuditLog(`Dossier plainte ${id} mis à jour (${status})`);
   };
 
-  const issueSummons = async (citizen: string, placeAndDate: string) => {
+  const issueSummons = async (
+    citizen: string,
+    placeAndDate: string,
+    complaintRef?: string,
+    notes?: string
+  ) => {
     if (!currentUser) return;
     const id = makeDocId('sum');
     const { error } = await supabase.from('pnc_summonses').insert({
       id,
       citizen: citizen.slice(0, 140),
       place_and_date: placeAndDate.slice(0, 160),
+      complaint_ref: (complaintRef ?? '').slice(0, 64),
+      notes: (notes ?? '').slice(0, 400),
       status: 'Notifiée',
       created_by_uid: currentUser.uid,
     });
-    if (error) handleSupabaseError(error, OperationType.CREATE, 'pnc_summonses');
+    if (error) {
+      const { error: baseErr } = await supabase.from('pnc_summonses').insert({
+        id,
+        citizen: citizen.slice(0, 140),
+        place_and_date: placeAndDate.slice(0, 160),
+        status: 'Notifiée',
+        created_by_uid: currentUser.uid,
+      });
+      if (baseErr) handleSupabaseError(baseErr, OperationType.CREATE, 'pnc_summonses');
+    }
     await writeAuditLog(`Convocation émise pour ${citizen}`);
     await reloadNow();
   };
 
-  const sendChatReply = (conversationId: string, text: string) => {
+  const updateSummonsStatus = async (id: string, status: Summons['status']) => {
+    if (!currentUser) return;
+    const { error } = await supabase.from('pnc_summonses').update({ status }).eq('id', id);
+    if (error) {
+      setState((prev) => ({
+        ...prev,
+        summonses: prev.summonses.map((s) => (s.id === id ? { ...s, status } : s)),
+      }));
+    } else {
+      await reloadNow();
+    }
+    await writeAuditLog(`Convocation ${id} -> ${status}`);
+  };
+
+  const createConversation = async (input: CreateConversationInput): Promise<string> => {
+    const convId = makeDocId('conv');
+    const msgId = makeDocId('msg');
+    const timeLabel = nowTimeString();
+    const sender = input.sender ?? 'citizen';
+    const senderName =
+      sender === 'operator'
+        ? currentUser?.displayName || 'Assistant PNC'
+        : input.name.trim();
+
+    const newConv: CitizenConversation = {
+      id: convId,
+      name: input.name.trim(),
+      commune: input.commune.trim() || 'Kinshasa',
+      phone: input.phone?.trim() || '',
+      topic: input.topic.trim() || 'Assistance citoyenne',
+      status: 'ouverte',
+      unreadCount: sender === 'citizen' ? 1 : 0,
+      avatarUrl: '',
+      online: true,
+      messages: [
+        {
+          id: msgId,
+          sender,
+          senderName,
+          text: input.initialMessage.trim(),
+          time: timeLabel,
+        },
+      ],
+    };
+
+    setState((prev) => ({
+      ...prev,
+      conversations: [newConv, ...prev.conversations],
+    }));
+
+    if (currentUser) {
+      const { error: convErr } = await supabase.from('pnc_conversations').insert({
+        id: convId,
+        name: newConv.name.slice(0, 140),
+        commune: newConv.commune.slice(0, 100),
+        phone: (newConv.phone ?? '').slice(0, 40),
+        topic: (newConv.topic ?? '').slice(0, 180),
+        status: 'ouverte',
+        unread_count: newConv.unreadCount ?? 0,
+        online: true,
+        created_by_uid: currentUser.uid,
+      });
+      if (!convErr) {
+        await supabase.from('pnc_chat_messages').insert({
+          id: msgId,
+          conversation_id: convId,
+          sender,
+          sender_name: senderName.slice(0, 120),
+          text: input.initialMessage.trim().slice(0, 1500),
+          attachment_url: '',
+          time_label: timeLabel,
+          created_by_uid: currentUser.uid,
+        });
+        await writeAuditLog(`Ouverture discussion citoyenne : ${newConv.name}`);
+      }
+    }
+    return convId;
+  };
+
+  const sendChatReply = async (
+    conversationId: string,
+    text: string,
+    attachmentUrl?: string,
+    sender: 'operator' | 'citizen' = 'operator'
+  ) => {
+    const msgId = makeDocId('msg');
+    const timeLabel = nowTimeString();
+    const senderName =
+      sender === 'operator'
+        ? currentUser?.displayName || currentUser?.email || 'Assistant PNC'
+        : state.conversations.find((c) => c.id === conversationId)?.name || 'Citoyen';
+
+    const newMsg: ChatMessage = {
+      id: msgId,
+      sender,
+      senderName,
+      text: text.trim(),
+      attachmentUrl,
+      time: timeLabel,
+    };
+
     setState((prev) => ({
       ...prev,
       conversations: prev.conversations.map((conv) =>
         conv.id === conversationId
           ? {
               ...conv,
-              messages: [
-                ...conv.messages,
-                { id: makeDocId('msg'), sender: 'operator', text, time: nowTimeString() },
-              ],
+              status: sender === 'operator' && conv.status === 'ouverte' ? 'en_cours' : conv.status,
+              unreadCount: sender === 'operator' ? 0 : (conv.unreadCount ?? 0) + 1,
+              messages: [...conv.messages, newMsg],
             }
           : conv
       ),
     }));
+
+    if (currentUser) {
+      const { error } = await supabase.from('pnc_chat_messages').insert({
+        id: msgId,
+        conversation_id: conversationId,
+        sender,
+        sender_name: senderName.slice(0, 120),
+        text: text.trim().slice(0, 1500),
+        attachment_url: attachmentUrl ?? '',
+        time_label: timeLabel,
+        created_by_uid: currentUser.uid,
+      });
+      if (!error) {
+        await supabase
+          .from('pnc_conversations')
+          .update({
+            status: sender === 'operator' ? 'en_cours' : 'ouverte',
+            unread_count: sender === 'operator' ? 0 : 1,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', conversationId);
+      }
+    }
+  };
+
+  const updateConversationStatus = async (
+    conversationId: string,
+    status: NonNullable<CitizenConversation['status']>
+  ) => {
+    setState((prev) => ({
+      ...prev,
+      conversations: prev.conversations.map((c) =>
+        c.id === conversationId ? { ...c, status, unreadCount: 0 } : c
+      ),
+    }));
+    if (currentUser) {
+      await supabase
+        .from('pnc_conversations')
+        .update({ status, unread_count: 0, updated_at: new Date().toISOString() })
+        .eq('id', conversationId);
+      await writeAuditLog(`Discussion citoyenne ${conversationId} -> ${status}`);
+    }
+  };
+
+  const createCitizenReview = async (input: {
+    citizen: string;
+    commune?: string;
+    rating: number;
+    comment: string;
+  }) => {
+    const id = makeDocId('rev');
+    const review: CitizenReview = {
+      id,
+      citizen: input.citizen.trim(),
+      commune: input.commune?.trim() || '',
+      rating: Math.max(1, Math.min(5, Math.round(input.rating))),
+      comment: input.comment.trim(),
+      response: '',
+    };
+    setState((prev) => ({ ...prev, reviews: [review, ...prev.reviews] }));
+    if (currentUser) {
+      await supabase.from('pnc_citizen_reviews').insert({
+        id,
+        citizen: review.citizen.slice(0, 140),
+        commune: (review.commune ?? '').slice(0, 100),
+        rating: review.rating,
+        comment: review.comment.slice(0, 800),
+        response: '',
+        created_by_uid: currentUser.uid,
+      });
+    }
+  };
+
+  const replyToCitizenReview = async (id: string, response: string) => {
+    setState((prev) => ({
+      ...prev,
+      reviews: prev.reviews.map((r) => (r.id === id ? { ...r, response } : r)),
+    }));
+    if (currentUser) {
+      await supabase
+        .from('pnc_citizen_reviews')
+        .update({ response: response.slice(0, 600) })
+        .eq('id', id);
+      await writeAuditLog(`Réponse publiée sur avis citoyen (${id})`);
+    }
   };
 
   const createFine = async (input: CreateFineInput) => {
@@ -1100,6 +1737,148 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       ...prev,
       securitySettings: { ...prev.securitySettings, [key]: !prev.securitySettings[key] },
     }));
+  };
+
+  const updateOwnProfile = async (updates: {
+    displayName: string;
+    provinceCode?: string;
+    communeName?: string;
+  }) => {
+    if (!currentUser) return;
+    const cleanName = updates.displayName.trim().slice(0, 120);
+    const { error: authUpdErr } = await supabase.auth.updateUser({
+      data: { full_name: cleanName },
+    });
+    if (authUpdErr) {
+      throw new Error('Impossible de mettre à jour le nom du compte.');
+    }
+
+    await supabase
+      .from('pnc_operators')
+      .update({
+        display_name: cleanName,
+        ...(updates.provinceCode ? { province_code: updates.provinceCode.slice(0, 16) } : {}),
+        ...(updates.communeName !== undefined
+          ? { commune_name: updates.communeName.slice(0, 100) }
+          : {}),
+        updated_at: new Date().toISOString(),
+      })
+      .eq('uid', currentUser.uid);
+
+    await writeAuditLog(`Mise à jour du profil opérateur (${cleanName})`);
+    await reloadNow();
+  };
+
+  const updateOwnPassword = async (newPassword: string) => {
+    if (!currentUser) return;
+    if (newPassword.length < 8) {
+      throw new Error('Le nouveau mot de passe doit contenir au moins 8 caractères.');
+    }
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) {
+      throw new Error('Impossible de modifier le mot de passe pour le moment.');
+    }
+    await writeAuditLog('Mot de passe du compte opérateur modifié');
+  };
+
+  const updateAppPreferences = async (updates: Partial<AppPreferences>) => {
+    const nextPrefs: AppPreferences = { ...state.appPreferences, ...updates };
+    setState((prev) => ({ ...prev, appPreferences: nextPrefs }));
+    if (currentUser) {
+      await supabase.from('pnc_app_preferences').upsert({
+        uid: currentUser.uid,
+        language: nextPrefs.language,
+        timezone: nextPrefs.timezone,
+        default_province: nextPrefs.defaultProvince,
+        auto_archive_days: nextPrefs.autoArchiveDays,
+        mobile_preview_size: nextPrefs.mobilePreviewSize,
+        push_by_default: nextPrefs.pushByDefault,
+        sound_alerts: nextPrefs.soundAlerts,
+        confirm_before_close: nextPrefs.confirmBeforeClose,
+        updated_at: new Date().toISOString(),
+      });
+      await writeAuditLog("Mise à jour des paramètres généraux de l'application");
+    }
+  };
+
+  const addServiceIntegration = async (input: CreateServiceIntegrationInput) => {
+    const id = makeDocId('srv');
+    const created: ServiceIntegration = {
+      id,
+      name: input.name.trim(),
+      category: input.category,
+      organization: input.organization.trim(),
+      description: input.description.trim(),
+      endpointHint: input.endpointHint?.trim() || 'Liaison partenaire sécurisée',
+      status: 'actif',
+      canPublishAlerts: input.canPublishAlerts,
+      canReceiveSos: input.canReceiveSos,
+      eventsCount: 0,
+    };
+    setState((prev) => ({
+      ...prev,
+      serviceIntegrations: [created, ...prev.serviceIntegrations],
+    }));
+
+    if (currentUser) {
+      await supabase.from('pnc_service_integrations').insert({
+        id,
+        name: created.name.slice(0, 140),
+        category: created.category,
+        organization: created.organization.slice(0, 140),
+        description: created.description.slice(0, 400),
+        endpoint_hint: created.endpointHint.slice(0, 120),
+        status: 'actif',
+        can_publish_alerts: created.canPublishAlerts,
+        can_receive_sos: created.canReceiveSos,
+        events_count: 0,
+        created_by_uid: currentUser.uid,
+      });
+      await writeAuditLog(`Ajout service partenaire : ${created.name}`);
+    }
+  };
+
+  const updateServiceIntegration = async (
+    id: string,
+    updates: Partial<
+      Pick<ServiceIntegration, 'status' | 'canPublishAlerts' | 'canReceiveSos' | 'description'>
+    >
+  ) => {
+    const existing = state.serviceIntegrations.find((s) => s.id === id);
+    if (!existing) return;
+    const updated = { ...existing, ...updates };
+    setState((prev) => ({
+      ...prev,
+      serviceIntegrations: prev.serviceIntegrations.map((s) => (s.id === id ? updated : s)),
+    }));
+    if (currentUser) {
+      await supabase.from('pnc_service_integrations').upsert({
+        id: updated.id,
+        name: updated.name.slice(0, 140),
+        category: updated.category,
+        organization: updated.organization.slice(0, 140),
+        description: updated.description.slice(0, 400),
+        endpoint_hint: updated.endpointHint.slice(0, 120),
+        status: updated.status,
+        can_publish_alerts: updated.canPublishAlerts,
+        can_receive_sos: updated.canReceiveSos,
+        events_count: updated.eventsCount,
+        created_by_uid: currentUser.uid,
+        updated_at: new Date().toISOString(),
+      });
+      await writeAuditLog(`Service partenaire « ${updated.name} » mis à jour (${updated.status})`);
+    }
+  };
+
+  const removeServiceIntegration = async (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      serviceIntegrations: prev.serviceIntegrations.filter((s) => s.id !== id),
+    }));
+    if (currentUser) {
+      await supabase.from('pnc_service_integrations').delete().eq('id', id);
+      await writeAuditLog(`Suppression service partenaire (${id})`);
+    }
   };
 
   const isAdminUser = useMemo(() => {
@@ -1411,12 +2190,18 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         createMissingPerson,
         markMissingPersonFound,
         createVehicleRecord,
+        updateVehicleStatus,
         createPatrolUnit,
         updatePatrolUnitStatus,
         createComplaint,
         updateComplaintStatus,
         issueSummons,
+        updateSummonsStatus,
+        createConversation,
         sendChatReply,
+        updateConversationStatus,
+        createCitizenReview,
+        replyToCitizenReview,
         createFine,
         markFinePaid,
         createMission,
@@ -1424,6 +2209,12 @@ export const PncProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         advanceMissionStep,
         updateOperatorAccess,
         toggleSecuritySetting,
+        updateOwnProfile,
+        updateOwnPassword,
+        updateAppPreferences,
+        addServiceIntegration,
+        updateServiceIntegration,
+        removeServiceIntegration,
         ingestGeoBatch,
         validateGeoFacility,
         resolveDuplicateCandidate,

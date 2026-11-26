@@ -348,4 +348,175 @@ BEGIN
   END LOOP;
 END $$;
 
+-- ----------------------------------------------------------------------------
+-- 5. EXTENSIONS RICHES (PHOTOS, MESSAGERIE CITOYENNE, PLAINTES, INTÉGRATIONS)
+-- ----------------------------------------------------------------------------
+ALTER TABLE public.pnc_official_alerts
+  ADD COLUMN IF NOT EXISTS urgency TEXT NOT NULL DEFAULT 'Élevé',
+  ADD COLUMN IF NOT EXISTS zone TEXT NOT NULL DEFAULT 'Toutes les provinces',
+  ADD COLUMN IF NOT EXISTS subtitle TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS guidance TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS contact_phone TEXT NOT NULL DEFAULT '112',
+  ADD COLUMN IF NOT EXISTS image_url TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS push_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  ADD COLUMN IF NOT EXISTS pinned BOOLEAN NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS expires_label TEXT NOT NULL DEFAULT '48 heures';
+
+ALTER TABLE public.pnc_missing_persons
+  ADD COLUMN IF NOT EXISTS photo_url TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS age_gender TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS description TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS contact_phone TEXT NOT NULL DEFAULT '112',
+  ADD COLUMN IF NOT EXISTS priority TEXT NOT NULL DEFAULT 'Urgent';
+
+ALTER TABLE public.pnc_vehicles
+  ADD COLUMN IF NOT EXISTS photo_url TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS last_seen TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS notes TEXT NOT NULL DEFAULT '';
+
+ALTER TABLE public.pnc_vehicles DROP CONSTRAINT IF EXISTS pnc_vehicles_status_check;
+
+ALTER TABLE public.pnc_complaints
+  ADD COLUMN IF NOT EXISTS phone TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS commune TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS category TEXT NOT NULL DEFAULT 'Général',
+  ADD COLUMN IF NOT EXISTS details TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS priority TEXT NOT NULL DEFAULT 'Normale',
+  ADD COLUMN IF NOT EXISTS attachment_url TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS notes TEXT NOT NULL DEFAULT '';
+
+ALTER TABLE public.pnc_complaints DROP CONSTRAINT IF EXISTS pnc_complaints_status_check;
+ALTER TABLE public.pnc_complaints
+  ADD CONSTRAINT pnc_complaints_status_check CHECK (status IN ('instruction', 'convoquee', 'traitee'));
+
+ALTER TABLE public.pnc_summonses
+  ADD COLUMN IF NOT EXISTS complaint_ref TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS notes TEXT NOT NULL DEFAULT '';
+
+ALTER TABLE public.pnc_summonses DROP CONSTRAINT IF EXISTS pnc_summonses_status_check;
+ALTER TABLE public.pnc_summonses
+  ADD CONSTRAINT pnc_summonses_status_check CHECK (status IN ('Notifiée', 'Confirmée', 'Honorée'));
+
+DROP POLICY IF EXISTS pnc_summonses_update ON public.pnc_summonses;
+CREATE POLICY pnc_summonses_update ON public.pnc_summonses
+  FOR UPDATE USING (auth.uid() = created_by_uid OR public.is_pnc_admin())
+  WITH CHECK (auth.uid() = created_by_uid OR public.is_pnc_admin());
+
+DROP POLICY IF EXISTS pnc_summonses_delete ON public.pnc_summonses;
+CREATE POLICY pnc_summonses_delete ON public.pnc_summonses
+  FOR DELETE USING (auth.uid() = created_by_uid OR public.is_pnc_admin());
+
+CREATE TABLE IF NOT EXISTS public.pnc_conversations (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  commune TEXT NOT NULL DEFAULT 'Kinshasa',
+  phone TEXT NOT NULL DEFAULT '',
+  topic TEXT NOT NULL DEFAULT 'Assistance citoyenne',
+  status TEXT NOT NULL DEFAULT 'ouverte' CHECK (status IN ('ouverte', 'en_cours', 'resolue')),
+  unread_count INTEGER NOT NULL DEFAULT 0,
+  online BOOLEAN NOT NULL DEFAULT TRUE,
+  created_by_uid UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.pnc_chat_messages (
+  id TEXT PRIMARY KEY,
+  conversation_id TEXT NOT NULL REFERENCES public.pnc_conversations(id) ON DELETE CASCADE,
+  sender TEXT NOT NULL CHECK (sender IN ('citizen', 'operator')),
+  sender_name TEXT NOT NULL DEFAULT '',
+  text TEXT NOT NULL,
+  attachment_url TEXT NOT NULL DEFAULT '',
+  time_label TEXT NOT NULL,
+  created_by_uid UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.pnc_citizen_reviews (
+  id TEXT PRIMARY KEY,
+  citizen TEXT NOT NULL,
+  commune TEXT NOT NULL DEFAULT '',
+  rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  comment TEXT NOT NULL,
+  response TEXT NOT NULL DEFAULT '',
+  created_by_uid UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.pnc_service_integrations (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  category TEXT NOT NULL,
+  organization TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  endpoint_hint TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'actif' CHECK (status IN ('actif', 'pause', 'attente')),
+  can_publish_alerts BOOLEAN NOT NULL DEFAULT FALSE,
+  can_receive_sos BOOLEAN NOT NULL DEFAULT TRUE,
+  events_count INTEGER NOT NULL DEFAULT 0,
+  created_by_uid UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.pnc_app_preferences (
+  uid UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  language TEXT NOT NULL DEFAULT 'fr-CD',
+  timezone TEXT NOT NULL DEFAULT 'Africa/Kinshasa',
+  default_province TEXT NOT NULL DEFAULT 'CD10',
+  auto_archive_days INTEGER NOT NULL DEFAULT 30,
+  mobile_preview_size TEXT NOT NULL DEFAULT 'standard',
+  push_by_default BOOLEAN NOT NULL DEFAULT TRUE,
+  sound_alerts BOOLEAN NOT NULL DEFAULT TRUE,
+  confirm_before_close BOOLEAN NOT NULL DEFAULT TRUE,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.pnc_conversations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.pnc_chat_messages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.pnc_citizen_reviews ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.pnc_service_integrations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.pnc_app_preferences ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS pnc_app_preferences_own ON public.pnc_app_preferences;
+CREATE POLICY pnc_app_preferences_own ON public.pnc_app_preferences
+  FOR ALL USING (auth.uid() = uid) WITH CHECK (auth.uid() = uid);
+
+DO $$
+DECLARE
+  tbl TEXT;
+BEGIN
+  FOREACH tbl IN ARRAY ARRAY[
+    'pnc_conversations',
+    'pnc_chat_messages',
+    'pnc_citizen_reviews',
+    'pnc_service_integrations'
+  ]
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', tbl || '_select', tbl);
+    EXECUTE format(
+      'CREATE POLICY %I ON public.%I FOR SELECT USING (auth.uid() = created_by_uid OR public.is_pnc_admin())',
+      tbl || '_select', tbl
+    );
+
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', tbl || '_insert', tbl);
+    EXECUTE format(
+      'CREATE POLICY %I ON public.%I FOR INSERT WITH CHECK (auth.uid() = created_by_uid)',
+      tbl || '_insert', tbl
+    );
+
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', tbl || '_update', tbl);
+    EXECUTE format(
+      'CREATE POLICY %I ON public.%I FOR UPDATE USING (auth.uid() = created_by_uid OR public.is_pnc_admin()) WITH CHECK (auth.uid() = created_by_uid OR public.is_pnc_admin())',
+      tbl || '_update', tbl
+    );
+
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', tbl || '_delete', tbl);
+    EXECUTE format(
+      'CREATE POLICY %I ON public.%I FOR DELETE USING (auth.uid() = created_by_uid OR public.is_pnc_admin())',
+      tbl || '_delete', tbl
+    );
+  END LOOP;
+END $$;
+
 COMMIT;

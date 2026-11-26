@@ -34,10 +34,6 @@ export const ReferentielGeoView: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<RefTab>('validation');
 
-  // Schema preview state
-  const [schemaSql, setSchemaSql] = useState<string>('');
-  const [schemaVisible, setSchemaVisible] = useState(false);
-
   // Import state
   const [selectedSourceCode, setSelectedSourceCode] = useState<string>('OSM_GEOFABRIK');
   const [selectedOriginType, setSelectedOriginType] = useState<DataOriginType>('communautaire_osm');
@@ -134,41 +130,6 @@ export const ReferentielGeoView: React.FC = () => {
     setEditingFacility(null);
   };
 
-  const handleLoadSchema = async () => {
-    if (schemaVisible) {
-      setSchemaVisible(false);
-      return;
-    }
-    try {
-      const res = await fetch('/api/schema/postgis');
-      if (!res.ok) throw new Error('Erreur chargement schéma');
-      const text = await res.text();
-      setSchemaSql(text);
-      setSchemaVisible(true);
-    } catch {
-      setImportMessage({
-        tone: 'error',
-        text: 'Impossible de charger le fichier db/postgis_schema.sql.',
-      });
-    }
-  };
-
-  const handleDownloadSchema = async () => {
-    try {
-      const res = await fetch('/api/schema/postgis');
-      if (!res.ok) return;
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'pnc_alerte_rdc_postgis.sql';
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch {
-      // Ignore download failure
-    }
-  };
-
   const handleFileImport = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedFile) return;
@@ -215,7 +176,7 @@ export const ReferentielGeoView: React.FC = () => {
       );
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Erreur API GRID3');
+        throw new Error(data.error || 'Erreur de connexion GRID3');
       }
       await ingestGeoBatch(data.batch, data.facilities, []);
       setImportMessage({
@@ -259,7 +220,7 @@ export const ReferentielGeoView: React.FC = () => {
             Référentiel National RDC &amp; Validation
           </h1>
           <p className="font-body text-body-sm text-light-on-surface-variant">
-            Catalogue des 26 provinces, schéma PostGIS, importation multi-formats et validation administrative
+            Catalogue des 26 provinces, importation des infrastructures et validation administrative
           </p>
         </div>
 
@@ -289,7 +250,7 @@ export const ReferentielGeoView: React.FC = () => {
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 cloud_upload
               </span>
-              <span>Activer la synchro Supabase</span>
+              <span>Activer la synchronisation</span>
             </button>
           )}
           <button
@@ -387,7 +348,7 @@ export const ReferentielGeoView: React.FC = () => {
                 : 'text-light-on-surface-variant hover:text-light-on-surface'
             }`}
           >
-            Catalogue, Licences, Lacunes &amp; SQL/PostGIS
+            Catalogue des sources &amp; Couverture nationale
           </button>
         </div>
 
@@ -868,43 +829,9 @@ export const ReferentielGeoView: React.FC = () => {
           </div>
         )}
 
-        {/* TAB 3: CATALOGUE, GAPS & POSTGIS SCHEMA */}
+        {/* TAB 3: CATALOGUE & GAPS */}
         {activeTab === 'catalogue' && (
           <div className="flex flex-col gap-6">
-            {/* PostGIS Schema Box */}
-            <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 className="font-headline text-title-md text-light-on-surface">
-                    Schéma SQL / PostGIS national (PostgreSQL 16 + PostGIS + pg_trgm)
-                  </h2>
-                  <p className="font-body text-body-sm text-light-on-surface-variant">
-                    Inclut la hiérarchie des 26 provinces, la séparation stricte des Zones de Santé, les contraintes d’emprise RDC et la fonction de dédoublonnage spatial.
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => void handleLoadSchema()}
-                    className="px-3.5 py-2 rounded-md border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container"
-                  >
-                    {schemaVisible ? 'Masquer le SQL' : 'Afficher le schéma SQL/PostGIS'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleDownloadSchema()}
-                    className="px-3.5 py-2 rounded-md bg-light-primary-container text-light-on-primary-container font-label text-label-md hover:bg-light-primary"
-                  >
-                    Télécharger .sql
-                  </button>
-                </div>
-              </div>
-              {schemaVisible && (
-                <pre className="p-4 rounded-md bg-brand-navy text-on-brand-navy font-mono text-body-sm overflow-x-auto max-h-96">
-                  {schemaSql}
-                </pre>
-              )}
-            </section>
 
             {/* Missing Data Report */}
             <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">

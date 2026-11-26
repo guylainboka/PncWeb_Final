@@ -50,7 +50,7 @@ export const PatrouillesPostesView: React.FC = () => {
             Patrouilles &amp; Commissariats
           </h1>
           <p className="font-body text-body-sm text-light-on-surface-variant">
-            Postes vérifiés issus du référentiel Firestore et unités mobiles actives
+            Commissariats vérifiés et unités mobiles actives sur le terrain
           </p>
         </div>
       </header>
@@ -73,7 +73,7 @@ export const PatrouillesPostesView: React.FC = () => {
           {commissariats.length === 0 ? (
             <div className="bg-light-surface-container-lowest border border-dashed border-light-outline-variant rounded-md p-6 text-center">
               <p className="font-body text-body-md text-light-on-surface-variant">
-                Aucun commissariat vérifié dans Firestore pour le moment. Importez et validez des
+                Aucun commissariat vérifié pour le moment. Importez et validez des
                 commissariats dans l&apos;onglet « Référentiel &amp; Import ».
               </p>
             </div>
@@ -152,7 +152,7 @@ export const PatrouillesPostesView: React.FC = () => {
                         colSpan={6}
                         className="px-4 py-8 text-center font-body text-body-md text-light-on-surface-variant"
                       >
-                        Aucune unité de patrouille enregistrée dans Firestore.
+                        Aucune unité de patrouille enregistrée pour le moment.
                       </td>
                     </tr>
                   ) : (
