@@ -150,18 +150,12 @@ export const MessagerieAvisView: React.FC = () => {
   return (
     <div className="flex-1 min-w-0 flex flex-col">
       <header className="bg-light-surface-container-lowest border-b border-light-outline-variant px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-headline text-headline-md text-light-on-surface">
-            Messagerie Citoyenne &amp; Assistance
-          </h1>
-          <p className="font-body text-body-sm text-light-on-surface-variant">
-            Échangez directement avec les citoyens de l&apos;application mobile et répondez à leurs
-            avis
-          </p>
-        </div>
+        <h1 className="font-headline text-headline-md text-light-on-surface">
+          Messagerie Citoyenne &amp; Assistance
+        </h1>
         <div className="flex flex-wrap items-center gap-3">
-          <span className="px-3 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface font-label text-label-md tabular-nums">
-            {avgRating ? `Satisfaction : ${avgRating} / 5` : 'Aucun avis enregistré'}
+          <span className="font-label text-label-md text-light-on-surface-variant tabular-nums">
+            {avgRating ? `Satisfaction : ${avgRating} / 5` : 'Aucun avis'}
           </span>
           <button
             type="button"

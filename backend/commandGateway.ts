@@ -3,6 +3,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { z } from 'zod';
 import { isInDrcBounds, resolveProvince } from '../src/utils/geoImportEngine.ts';
+import { verifySicsToken, type SicsTokenPayload } from './sicsToken.ts';
 
 export interface MobileWebhookEvent {
   id: string;
@@ -24,6 +25,17 @@ export interface MobileWebhookEvent {
   sourceOrigin: string;
 }
 
+export interface MobileCitizenRecord {
+  id: string;
+  fullName: string;
+  phone: string;
+  email?: string;
+  provinceCode: string;
+  commune: string;
+  registeredAt: string;
+  sourceOrigin: string;
+}
+
 export interface CommandGatewayStatus {
   webhookPath: string;
   apiKeyConfigured: boolean;
@@ -32,21 +44,103 @@ export interface CommandGatewayStatus {
   receivedCount: number;
   pendingCount: number;
   connectedStreams: number;
+  registeredCitizensCount: number;
 }
 
-interface RawBodyRequest extends Request {
+export interface RawBodyRequest extends Request {
   rawBody?: Buffer;
   operatorUser?: {
     uid: string;
     email?: string;
     emailVerified: boolean;
+    sicsClaims?: SicsTokenPayload;
   };
 }
 
 const MAX_STORED_EVENTS = 100;
 const EPHEMERAL_SESSION_SECRET = crypto.randomBytes(32).toString('hex');
 const eventsStore: MobileWebhookEvent[] = [];
+const registeredCitizensStore = new Map<string, MobileCitizenRecord>();
 const streamSubscribers = new Set<Response>();
+let citizensHydratedFromDb = false;
+
+async function hydrateCitizensFromSupabase(): Promise<void> {
+  if (citizensHydratedFromDb) return;
+  const url = getSupabaseBaseUrl();
+  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  if (!url || !serviceKey) return;
+  citizensHydratedFromDb = true;
+  try {
+    const res = await fetch(
+      `${url}/rest/v1/pnc_mobile_citizens?select=*&order=created_at.desc&limit=500`,
+      {
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+        },
+        signal: AbortSignal.timeout(4000),
+      }
+    );
+    if (res.ok) {
+      const rows = (await res.json()) as Array<Record<string, unknown>>;
+      for (const r of rows) {
+        const id = String(r.id);
+        if (!registeredCitizensStore.has(id)) {
+          registeredCitizensStore.set(id, {
+            id,
+            fullName: String(r.full_name ?? 'Citoyen'),
+            phone: String(r.phone ?? ''),
+            email: String(r.email ?? '') || undefined,
+            provinceCode: String(r.province_code ?? 'CD10'),
+            commune: String(r.commune ?? ''),
+            registeredAt: String(r.registered_at ?? r.created_at ?? new Date().toISOString()),
+            sourceOrigin: String(r.source_origin ?? 'app_citoyen'),
+          });
+        }
+      }
+    }
+  } catch {
+    // Non-blocking fallback
+  }
+}
+
+function upsertMobileCitizen(record: MobileCitizenRecord): MobileCitizenRecord {
+  const existingKey =
+    Array.from(registeredCitizensStore.values()).find(
+      (c) =>
+        c.id === record.id ||
+        (record.phone && c.phone && c.phone === record.phone) ||
+        (record.email && c.email && c.email.toLowerCase() === record.email.toLowerCase())
+    )?.id ?? record.id;
+
+  const finalRecord: MobileCitizenRecord = { ...record, id: existingKey };
+  registeredCitizensStore.set(existingKey, finalRecord);
+
+  const url = getSupabaseBaseUrl();
+  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  if (url && serviceKey) {
+    void fetch(`${url}/rest/v1/pnc_mobile_citizens`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        Prefer: 'resolution=merge-duplicates,return=minimal',
+      },
+      body: JSON.stringify({
+        id: finalRecord.id,
+        full_name: finalRecord.fullName,
+        phone: finalRecord.phone,
+        email: finalRecord.email ?? '',
+        province_code: finalRecord.provinceCode,
+        commune: finalRecord.commune,
+        source_origin: finalRecord.sourceOrigin,
+        registered_at: finalRecord.registeredAt,
+      }),
+    }).catch(() => undefined);
+  }
+  return finalRecord;
+}
 
 let cachedJwksUrl = '';
 let cachedJwks: ReturnType<typeof createRemoteJWKSet> | null = null;
@@ -135,7 +229,7 @@ function applyStrictCors(req: Request, res: Response, next: NextFunction): void 
   next();
 }
 
-async function requireSupabaseOperator(
+export async function requireSupabaseOperator(
   req: RawBodyRequest,
   res: Response,
   next: NextFunction
@@ -149,6 +243,19 @@ async function requireSupabaseOperator(
   const token = authHeader.slice(7).trim();
   if (!token) {
     res.status(401).json({ error: 'Jeton Supabase absent.' });
+    return;
+  }
+
+  // 0) Vérification d'un jeton institutionnel SICS signé par le serveur
+  const sicsClaims = verifySicsToken(token);
+  if (sicsClaims) {
+    req.operatorUser = {
+      uid: sicsClaims.uid,
+      email: sicsClaims.email,
+      emailVerified: true,
+      sicsClaims,
+    };
+    next();
     return;
   }
 
@@ -248,6 +355,8 @@ const mobileWebhookSchema = z.object({
   longitude: z.coerce.number().min(-180).max(180).optional(),
   lon: z.coerce.number().min(-180).max(180).optional(),
   lng: z.coerce.number().min(-180).max(180).optional(),
+  citoyenId: z.string().trim().max(120).optional(),
+  email: z.string().trim().email().max(160).optional(),
 });
 
 function broadcastEventToOperators(event: MobileWebhookEvent): void {
@@ -320,6 +429,31 @@ commandGatewayRouter.post('/webhook', (req: RawBodyRequest, res: Response) => {
   }
 
   const data = parsed.data;
+  const rawEventType = (data.event || data.eventType || '').toLowerCase();
+  if (
+    rawEventType === 'citoyen.inscription' ||
+    rawEventType === 'citizen.registered' ||
+    rawEventType === 'user.registered'
+  ) {
+    const resolvedProv = resolveProvince(data.provinceCode || data.province || 'CD10', -4.3217, 15.3125);
+    const citizen = upsertMobileCitizen({
+      id: (data.citoyenId || data.id || `cit-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`).slice(0, 120),
+      fullName: (data.citoyen || data.reporter || 'Citoyen inscrit').slice(0, 120),
+      phone: (data.telephone || '').slice(0, 40),
+      email: data.email,
+      provinceCode: resolvedProv.pcode,
+      commune: (data.commune || resolvedProv.capital || 'Kinshasa').slice(0, 100),
+      registeredAt: new Date().toISOString(),
+      sourceOrigin: reqOrigin || 'app_citoyen',
+    });
+    res.status(201).json({
+      accepted: true,
+      citizen,
+      registeredCitizensCount: registeredCitizensStore.size,
+    });
+    return;
+  }
+
   const rawLat = data.latitude ?? data.lat ?? -4.3217;
   const rawLng = data.longitude ?? data.lng ?? data.lon ?? 15.3125;
 
@@ -413,7 +547,8 @@ commandGatewayRouter.post('/webhook', (req: RawBodyRequest, res: Response) => {
 commandGatewayRouter.get(
   '/status',
   requireSupabaseOperator,
-  (_req: RawBodyRequest, res: Response) => {
+  async (_req: RawBodyRequest, res: Response) => {
+    await hydrateCitizensFromSupabase();
     const status: CommandGatewayStatus = {
       webhookPath: '/api/command/webhook',
       apiKeyConfigured: Boolean(process.env.PNC_COMMAND_API_KEY?.trim()),
@@ -422,10 +557,66 @@ commandGatewayRouter.get(
       receivedCount: eventsStore.length,
       pendingCount: eventsStore.filter((e) => !e.acknowledged).length,
       connectedStreams: streamSubscribers.size,
+      registeredCitizensCount: registeredCitizensStore.size,
     };
     res.json(status);
   }
 );
+
+// 2b. Liste des citoyens inscrits sur l'application mobile PNC Citoyen
+commandGatewayRouter.get(
+  '/citizens',
+  requireSupabaseOperator,
+  async (_req: RawBodyRequest, res: Response) => {
+    await hydrateCitizensFromSupabase();
+    const citizens = Array.from(registeredCitizensStore.values());
+    res.json({
+      count: citizens.length,
+      citizens,
+    });
+  }
+);
+
+// 2c. Inscription citoyen depuis l'application mobile PNC Citoyen (ou sync opérateur)
+commandGatewayRouter.post('/citizens/register', async (req: RawBodyRequest, res: Response, next: NextFunction) => {
+  const configuredApiKey = process.env.PNC_COMMAND_API_KEY?.trim();
+  const headerApiKey = req.header('x-api-key')?.trim();
+  if (configuredApiKey && headerApiKey && timingSafeSecretEqual(configuredApiKey, headerApiKey)) {
+    next();
+    return;
+  }
+  await requireSupabaseOperator(req, res, next);
+}, (req: RawBodyRequest, res: Response) => {
+  const citizenSchema = z.object({
+    id: z.string().trim().max(120).optional(),
+    fullName: z.string().trim().min(2).max(120),
+    phone: z.string().trim().max(40).default(''),
+    email: z.string().trim().email().max(160).optional(),
+    provinceCode: z.string().trim().min(2).max(16).default('CD10'),
+    commune: z.string().trim().max(100).default(''),
+  });
+  const parsed = citizenSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Données citoyen invalides.' });
+    return;
+  }
+  const d = parsed.data;
+  const resolvedProv = resolveProvince(d.provinceCode, -4.3217, 15.3125);
+  const citizen = upsertMobileCitizen({
+    id: d.id || `cit-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+    fullName: d.fullName,
+    phone: d.phone,
+    email: d.email,
+    provinceCode: resolvedProv.pcode,
+    commune: d.commune || resolvedProv.capital || 'Kinshasa',
+    registeredAt: new Date().toISOString(),
+    sourceOrigin: req.operatorUser ? 'portail_pnc' : 'app_citoyen',
+  });
+  res.status(201).json({
+    citizen,
+    registeredCitizensCount: registeredCitizensStore.size,
+  });
+});
 
 // 3. Liste des événements mobiles reçus (pour les opérateurs authentifiés)
 commandGatewayRouter.get(

@@ -19,6 +19,8 @@ import {
 import type { DataOriginType, GeoFacility, ImportBatchSummary } from './src/types/pnc.ts';
 import { mobileApiV1Router } from './backend/api_v1.ts';
 import { commandGatewayRouter } from './backend/commandGateway.ts';
+import { snicsAiRouter } from './backend/snicsAiRoutes.ts';
+import { sicsAdminRouter } from './backend/sicsAdminRoutes.ts';
 
 const app = express();
 const PORT = 3000;
@@ -33,6 +35,8 @@ app.use(
 );
 app.use('/api/v1', mobileApiV1Router);
 app.use('/api/command', commandGatewayRouter);
+app.use('/api/snics', snicsAiRouter);
+app.use('/api/sics', sicsAdminRouter);
 
 const upload = multer({
   storage: multer.memoryStorage(),

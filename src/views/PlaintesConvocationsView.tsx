@@ -144,20 +144,15 @@ export const PlaintesConvocationsView: React.FC = () => {
   return (
     <div className="flex-1 min-w-0 flex flex-col">
       <header className="bg-light-surface-container-lowest border-b border-light-outline-variant px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-headline text-headline-md text-light-on-surface">
-            Plaintes &amp; Convocations
-          </h1>
-          <p className="font-body text-body-sm text-light-on-surface-variant">
-            Enregistrement des plaintes citoyennes, suivi d&apos;instruction et émission des
-            convocations officielles
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="px-3 py-1.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md tabular-nums">
+        <h1 className="font-headline text-headline-md text-light-on-surface">
+          Plaintes &amp; Convocations
+        </h1>
+        <div className="flex items-center gap-3 font-label text-label-md tabular-nums">
+          <span className="text-warning">
             {pendingCount} dossier{pendingCount > 1 ? 's' : ''} actif{pendingCount > 1 ? 's' : ''}
           </span>
-          <span className="px-3 py-1.5 rounded-full bg-info-container text-on-info-container font-label text-label-md tabular-nums">
+          <span className="text-light-on-surface-variant">·</span>
+          <span className="text-light-primary">
             {summonses.length} convocation{summonses.length > 1 ? 's' : ''}
           </span>
         </div>

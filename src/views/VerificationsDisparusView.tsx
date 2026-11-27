@@ -129,20 +129,15 @@ export const VerificationsDisparusView: React.FC = () => {
   return (
     <div className="flex-1 min-w-0 flex flex-col">
       <header className="bg-light-surface-container-lowest border-b border-light-outline-variant px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-headline text-headline-md text-light-on-surface">
-            Vérifications, Disparitions &amp; Véhicules
-          </h1>
-          <p className="font-body text-body-sm text-light-on-surface-variant">
-            Publiez des avis de recherche avec photo et visualisez le rendu sur l&apos;application
-            mobile citoyenne
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="px-3 py-1.5 rounded-full bg-sos-container text-on-sos-container font-label text-label-sm tabular-nums">
+        <h1 className="font-headline text-headline-md text-light-on-surface">
+          Vérifications, Disparitions &amp; Véhicules
+        </h1>
+        <div className="flex items-center gap-3 font-label text-label-sm tabular-nums">
+          <span className="text-sos-red">
             {missingPersons.filter((m) => !m.found).length} disparition(s) active(s)
           </span>
-          <span className="px-3 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface font-label text-label-sm tabular-nums">
+          <span className="text-light-on-surface-variant">·</span>
+          <span className="text-light-on-surface-variant">
             {vehicles.length} véhicule(s) suivi(s)
           </span>
         </div>

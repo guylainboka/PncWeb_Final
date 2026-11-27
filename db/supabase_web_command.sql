@@ -519,4 +519,356 @@ BEGIN
   END LOOP;
 END $$;
 
+-- ----------------------------------------------------------------------------
+-- 6. PÔLE NATIONAL D'INTERCONNEXION SNICS (PNC – DGM – ANR – JUSTICE)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.snics_criminal_dossiers (
+  id TEXT PRIMARY KEY,
+  national_file_number TEXT NOT NULL UNIQUE,
+  last_name TEXT NOT NULL,
+  post_name TEXT NOT NULL DEFAULT '',
+  first_name TEXT NOT NULL DEFAULT '',
+  birth_date TEXT NOT NULL DEFAULT '',
+  birth_place TEXT NOT NULL DEFAULT '',
+  nationality TEXT NOT NULL DEFAULT 'Congolaise (RDC)',
+  photo_url TEXT NOT NULL DEFAULT '',
+  aliases_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  identity_docs_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  procedure_refs_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  judicial_status TEXT NOT NULL DEFAULT 'denonce' CHECK (
+    judicial_status IN ('denonce', 'suspect', 'instruction', 'condamne', 'acquitte', 'classe_sans_suite', 'rehabilite')
+  ),
+  responsible_institution TEXT NOT NULL DEFAULT 'PNC' CHECK (
+    responsible_institution IN ('PNC', 'DGM', 'ANR', 'Justice')
+  ),
+  history_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  evidences_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  created_by_uid UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.snics_investigations (
+  id TEXT PRIMARY KEY,
+  dossier_number TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  opj_name TEXT NOT NULL,
+  assigned_investigators_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  lead_institution TEXT NOT NULL DEFAULT 'PNC' CHECK (
+    lead_institution IN ('PNC', 'DGM', 'ANR', 'Justice')
+  ),
+  partner_institutions_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  status TEXT NOT NULL DEFAULT 'Ouverte',
+  opened_at TEXT NOT NULL,
+  judicial_deadline TEXT NOT NULL DEFAULT '',
+  closed_at TEXT NOT NULL DEFAULT '',
+  timeline_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  partner_requests_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  created_by_uid UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.snics_warrants (
+  id TEXT PRIMARY KEY,
+  reference TEXT NOT NULL,
+  warrant_type TEXT NOT NULL,
+  subject_name TEXT NOT NULL,
+  issuing_authority TEXT NOT NULL,
+  issued_at TEXT NOT NULL,
+  valid_until TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'Actif' CHECK (status IN ('Actif', 'Suspendu', 'Exécuté', 'Annulé')),
+  diffusion_restrictions TEXT NOT NULL DEFAULT '',
+  institution TEXT NOT NULL DEFAULT 'Justice' CHECK (institution IN ('PNC', 'DGM', 'ANR', 'Justice')),
+  created_by_uid UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.snics_convictions (
+  id TEXT PRIMARY KEY,
+  judgment_number TEXT NOT NULL,
+  person_name TEXT NOT NULL,
+  jurisdiction TEXT NOT NULL,
+  offense_nature TEXT NOT NULL,
+  conviction_date TEXT NOT NULL,
+  sentence TEXT NOT NULL,
+  appeal_status TEXT NOT NULL DEFAULT 'Définitif',
+  current_situation TEXT NOT NULL DEFAULT 'En détention',
+  created_by_uid UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.snics_unconfirmed_intel (
+  id TEXT PRIMARY KEY,
+  reference TEXT NOT NULL,
+  source TEXT NOT NULL,
+  received_date TEXT NOT NULL,
+  subject_summary TEXT NOT NULL,
+  reliability TEXT NOT NULL DEFAULT 'À corroborer',
+  verification_status TEXT NOT NULL DEFAULT 'En vérification',
+  decision_notes TEXT NOT NULL DEFAULT '',
+  owner_institution TEXT NOT NULL DEFAULT 'ANR' CHECK (owner_institution IN ('PNC', 'DGM', 'ANR', 'Justice')),
+  created_by_uid UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.snics_border_checks (
+  id TEXT PRIMARY KEY,
+  document_number TEXT NOT NULL,
+  document_type TEXT NOT NULL,
+  holder_name TEXT NOT NULL,
+  nationality TEXT NOT NULL DEFAULT '',
+  border_post TEXT NOT NULL,
+  document_authentic BOOLEAN NOT NULL DEFAULT TRUE,
+  active_warrant_found BOOLEAN NOT NULL DEFAULT FALSE,
+  exit_ban_active BOOLEAN NOT NULL DEFAULT FALSE,
+  official_alert_active BOOLEAN NOT NULL DEFAULT FALSE,
+  administrative_stay_ban BOOLEAN NOT NULL DEFAULT FALSE,
+  lost_or_stolen_document BOOLEAN NOT NULL DEFAULT FALSE,
+  issuing_reference TEXT NOT NULL DEFAULT '',
+  human_verification_required BOOLEAN NOT NULL DEFAULT TRUE,
+  verified_by_agent TEXT NOT NULL,
+  decision_summary TEXT NOT NULL,
+  checked_at TEXT NOT NULL,
+  created_by_uid UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.snics_exchanges (
+  id TEXT PRIMARY KEY,
+  reference TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  from_institution TEXT NOT NULL CHECK (from_institution IN ('PNC', 'DGM', 'ANR', 'Justice')),
+  to_institution TEXT NOT NULL CHECK (to_institution IN ('PNC', 'DGM', 'ANR', 'Justice')),
+  subject TEXT NOT NULL,
+  content TEXT NOT NULL,
+  confidentiality TEXT NOT NULL DEFAULT 'Confidentiel',
+  reliability_level TEXT NOT NULL DEFAULT 'Officiel provisoire',
+  provenance TEXT NOT NULL DEFAULT '',
+  reuse_conditions TEXT NOT NULL DEFAULT 'Usage strictement limité à la procédure visée',
+  expires_at TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'Validation requise',
+  response_text TEXT NOT NULL DEFAULT '',
+  approved_by TEXT NOT NULL DEFAULT '',
+  created_at_label TEXT NOT NULL DEFAULT '',
+  created_by_uid UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.snics_specialized_records (
+  id TEXT PRIMARY KEY,
+  category TEXT NOT NULL CHECK (
+    category IN (
+      'imei_vole', 'document_falsifie', 'objet_saisi',
+      'criminalistique', 'demande_judiciaire', 'cooperation_intl', 'archive_judiciaire'
+    )
+  ),
+  reference TEXT NOT NULL,
+  title TEXT NOT NULL,
+  identifier TEXT NOT NULL DEFAULT '',
+  institution TEXT NOT NULL DEFAULT 'PNC' CHECK (institution IN ('PNC', 'DGM', 'ANR', 'Justice')),
+  status TEXT NOT NULL DEFAULT 'Enregistré',
+  details TEXT NOT NULL DEFAULT '',
+  recorded_at TEXT NOT NULL,
+  created_by_uid UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Journal immuable SNICS (INSERT + SELECT uniquement, aucune modification ni suppression autorisée)
+CREATE TABLE IF NOT EXISTS public.snics_access_audits (
+  id TEXT PRIMARY KEY,
+  timestamp_label TEXT NOT NULL,
+  operator_name TEXT NOT NULL,
+  institution TEXT NOT NULL,
+  access_level INTEGER NOT NULL CHECK (access_level BETWEEN 1 AND 5),
+  action TEXT NOT NULL,
+  target_ref TEXT NOT NULL DEFAULT '',
+  justification TEXT NOT NULL,
+  outcome TEXT NOT NULL,
+  created_by_uid UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.snics_criminal_dossiers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.snics_investigations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.snics_warrants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.snics_convictions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.snics_unconfirmed_intel ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.snics_border_checks ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.snics_exchanges ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.snics_specialized_records ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.snics_access_audits ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS snics_access_audits_select ON public.snics_access_audits;
+CREATE POLICY snics_access_audits_select ON public.snics_access_audits
+  FOR SELECT USING (auth.uid() = created_by_uid OR public.is_pnc_admin());
+
+DROP POLICY IF EXISTS snics_access_audits_insert ON public.snics_access_audits;
+CREATE POLICY snics_access_audits_insert ON public.snics_access_audits
+  FOR INSERT WITH CHECK (auth.uid() = created_by_uid);
+
+DO $$
+DECLARE
+  tbl TEXT;
+BEGIN
+  FOREACH tbl IN ARRAY ARRAY[
+    'snics_criminal_dossiers',
+    'snics_investigations',
+    'snics_warrants',
+    'snics_convictions',
+    'snics_unconfirmed_intel',
+    'snics_border_checks',
+    'snics_exchanges',
+    'snics_specialized_records'
+  ]
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', tbl || '_select', tbl);
+    EXECUTE format(
+      'CREATE POLICY %I ON public.%I FOR SELECT USING (auth.uid() = created_by_uid OR public.is_pnc_admin())',
+      tbl || '_select', tbl
+    );
+
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', tbl || '_insert', tbl);
+    EXECUTE format(
+      'CREATE POLICY %I ON public.%I FOR INSERT WITH CHECK (auth.uid() = created_by_uid)',
+      tbl || '_insert', tbl
+    );
+
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', tbl || '_update', tbl);
+    EXECUTE format(
+      'CREATE POLICY %I ON public.%I FOR UPDATE USING (auth.uid() = created_by_uid OR public.is_pnc_admin()) WITH CHECK (auth.uid() = created_by_uid OR public.is_pnc_admin())',
+      tbl || '_update', tbl
+    );
+
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', tbl || '_delete', tbl);
+    EXECUTE format(
+      'CREATE POLICY %I ON public.%I FOR DELETE USING (auth.uid() = created_by_uid OR public.is_pnc_admin())',
+      tbl || '_delete', tbl
+    );
+  END LOOP;
+END $$;
+
+-- ----------------------------------------------------------------------------
+-- 7. SICS ADMIN (COMPTES INSTITUTIONNELS, LOGS DE CONNEXION, SAS ANR)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.sics_managed_accounts (
+  id TEXT PRIMARY KEY,
+  login_id TEXT NOT NULL UNIQUE,
+  email TEXT NOT NULL UNIQUE,
+  display_name TEXT NOT NULL,
+  grade TEXT NOT NULL DEFAULT '',
+  phone TEXT NOT NULL DEFAULT '',
+  institution TEXT NOT NULL CHECK (institution IN ('PNC', 'DGM', 'ANR', 'SICS_ADMIN')),
+  role TEXT NOT NULL DEFAULT 'operateur_communal'
+    CHECK (role IN ('superviseur_national', 'commandement_provincial', 'operateur_communal')),
+  access_level INTEGER NOT NULL DEFAULT 2 CHECK (access_level BETWEEN 1 AND 5),
+  province_code TEXT NOT NULL DEFAULT 'CD10',
+  commune_name TEXT NOT NULL DEFAULT 'Gombe',
+  active BOOLEAN NOT NULL DEFAULT TRUE,
+  profile_completed BOOLEAN NOT NULL DEFAULT FALSE,
+  profile_completed_at TEXT NOT NULL DEFAULT '',
+  password_hash TEXT NOT NULL,
+  created_by TEXT NOT NULL DEFAULT 'SICS ADMIN',
+  last_login_at TEXT NOT NULL DEFAULT '',
+  created_by_uid UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.sics_managed_accounts ADD COLUMN IF NOT EXISTS grade TEXT NOT NULL DEFAULT '';
+ALTER TABLE public.sics_managed_accounts ADD COLUMN IF NOT EXISTS phone TEXT NOT NULL DEFAULT '';
+ALTER TABLE public.sics_managed_accounts ADD COLUMN IF NOT EXISTS profile_completed BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE public.sics_managed_accounts ADD COLUMN IF NOT EXISTS profile_completed_at TEXT NOT NULL DEFAULT '';
+
+CREATE TABLE IF NOT EXISTS public.pnc_mobile_citizens (
+  id TEXT PRIMARY KEY,
+  full_name TEXT NOT NULL,
+  phone TEXT NOT NULL DEFAULT '',
+  email TEXT NOT NULL DEFAULT '',
+  province_code TEXT NOT NULL DEFAULT 'CD10',
+  commune TEXT NOT NULL DEFAULT '',
+  source_origin TEXT NOT NULL DEFAULT 'app_citoyen',
+  registered_at TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.sics_connection_logs (
+  id TEXT PRIMARY KEY,
+  timestamp_label TEXT NOT NULL,
+  login_id TEXT NOT NULL,
+  institution TEXT NOT NULL,
+  portal_mode TEXT NOT NULL,
+  event_type TEXT NOT NULL,
+  success BOOLEAN NOT NULL DEFAULT TRUE,
+  detail TEXT NOT NULL DEFAULT '',
+  origin TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.sics_anr_secure_notes (
+  id TEXT PRIMARY KEY,
+  reference TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  declassified_summary TEXT NOT NULL,
+  internal_source_ref TEXT NOT NULL DEFAULT '',
+  reliability_level TEXT NOT NULL DEFAULT 'Corroboré',
+  target_institution TEXT NOT NULL DEFAULT 'PNC' CHECK (target_institution IN ('PNC', 'DGM', 'Justice')),
+  designated_investigator TEXT NOT NULL,
+  expires_at TEXT NOT NULL DEFAULT '',
+  single_read BOOLEAN NOT NULL DEFAULT TRUE,
+  read_count INTEGER NOT NULL DEFAULT 0,
+  locked BOOLEAN NOT NULL DEFAULT FALSE,
+  prevent_print BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at_label TEXT NOT NULL DEFAULT '',
+  created_by_uid UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.sics_managed_accounts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.pnc_mobile_citizens ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.sics_connection_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.sics_anr_secure_notes ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS sics_managed_accounts_admin_all ON public.sics_managed_accounts;
+CREATE POLICY sics_managed_accounts_admin_all ON public.sics_managed_accounts
+  FOR ALL USING (public.is_pnc_admin() OR auth.uid() = created_by_uid)
+  WITH CHECK (public.is_pnc_admin() OR auth.uid() = created_by_uid);
+
+DROP POLICY IF EXISTS pnc_mobile_citizens_select ON public.pnc_mobile_citizens;
+CREATE POLICY pnc_mobile_citizens_select ON public.pnc_mobile_citizens
+  FOR SELECT USING (auth.uid() IS NOT NULL);
+
+DROP POLICY IF EXISTS pnc_mobile_citizens_insert ON public.pnc_mobile_citizens;
+CREATE POLICY pnc_mobile_citizens_insert ON public.pnc_mobile_citizens
+  FOR INSERT WITH CHECK (auth.uid() IS NOT NULL);
+
+DROP POLICY IF EXISTS sics_connection_logs_admin_select ON public.sics_connection_logs;
+CREATE POLICY sics_connection_logs_admin_select ON public.sics_connection_logs
+  FOR SELECT USING (public.is_pnc_admin());
+
+DROP POLICY IF EXISTS sics_connection_logs_insert ON public.sics_connection_logs;
+CREATE POLICY sics_connection_logs_insert ON public.sics_connection_logs
+  FOR INSERT WITH CHECK (auth.uid() IS NOT NULL);
+
+DROP POLICY IF EXISTS sics_anr_secure_notes_select ON public.sics_anr_secure_notes;
+CREATE POLICY sics_anr_secure_notes_select ON public.sics_anr_secure_notes
+  FOR SELECT USING (auth.uid() = created_by_uid OR public.is_pnc_admin());
+
+DROP POLICY IF EXISTS sics_anr_secure_notes_insert ON public.sics_anr_secure_notes;
+CREATE POLICY sics_anr_secure_notes_insert ON public.sics_anr_secure_notes
+  FOR INSERT WITH CHECK (auth.uid() = created_by_uid);
+
+DROP POLICY IF EXISTS sics_anr_secure_notes_update ON public.sics_anr_secure_notes;
+CREATE POLICY sics_anr_secure_notes_update ON public.sics_anr_secure_notes
+  FOR UPDATE USING (auth.uid() = created_by_uid OR public.is_pnc_admin())
+  WITH CHECK (auth.uid() = created_by_uid OR public.is_pnc_admin());
+
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated;
+
 COMMIT;

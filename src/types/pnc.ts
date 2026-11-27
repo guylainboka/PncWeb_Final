@@ -12,7 +12,35 @@ export type ScreenId =
   | 'referentiel'
   | 'interventions'
   | 'agents'
-  | 'settings';
+  | 'settings'
+  | 'snics'
+  | 'pnc-liaison'
+  | 'dgm-dashboard'
+  | 'dgm-requisitions'
+  | 'dgm-verification'
+  | 'dgm-anomalies'
+  | 'dgm-audit'
+  | 'anr-dashboard'
+  | 'anr-declassify'
+  | 'anr-preventive'
+  | 'anr-crosscheck'
+  | 'anr-liaison'
+  | 'sics-accounts'
+  | 'sics-logs'
+  | 'sics-mobile-hub'
+  | 'live-chat'
+  | 'ai-assistant';
+
+export type PortalAccessMode = 'pnc' | 'dgm' | 'anr' | 'super_admin';
+
+export type SnicsTabId =
+  | 'overview'
+  | 'dossiers'
+  | 'investigations'
+  | 'registries'
+  | 'exchanges'
+  | 'ai_center'
+  | 'specialized_security';
 
 export type ReportStatusKey = 'attente' | 'encours' | 'cloturee';
 
@@ -59,6 +87,7 @@ export interface OfficialAlert {
   pushEnabled?: boolean;
   pinned?: boolean;
   expiresLabel?: string;
+  associatedServices?: ('PNC' | 'DGM' | 'ANR')[];
   publishedAt: string;
 }
 
@@ -451,6 +480,17 @@ export interface MobileWebhookEvent {
   sourceOrigin: string;
 }
 
+export interface MobileCitizenRecord {
+  id: string;
+  fullName: string;
+  phone: string;
+  email?: string;
+  provinceCode: string;
+  commune: string;
+  registeredAt: string;
+  sourceOrigin: string;
+}
+
 export interface CommandGatewayStatus {
   webhookPath: string;
   apiKeyConfigured: boolean;
@@ -459,5 +499,346 @@ export interface CommandGatewayStatus {
   receivedCount: number;
   pendingCount: number;
   connectedStreams: number;
+  registeredCitizensCount: number;
 }
+
+// ============================================================================
+// SNICS — SYSTÈME NATIONAL D'INFORMATION ET DE COORDINATION SÉCURITAIRE
+// ============================================================================
+
+export type SnicsInstitution = 'PNC' | 'DGM' | 'ANR' | 'Justice';
+
+export type SnicsAccessLevel = 1 | 2 | 3 | 4 | 5;
+
+export type JudicialStatus =
+  | 'denonce'
+  | 'suspect'
+  | 'instruction'
+  | 'condamne'
+  | 'acquitte'
+  | 'classe_sans_suite'
+  | 'rehabilite';
+
+export type DossierHistoryKind =
+  | 'Plainte'
+  | 'Procédure ouverte'
+  | 'Procès-verbal'
+  | 'Mandat'
+  | 'Décision judiciaire'
+  | 'Condamnation confirmée'
+  | 'Acquittement'
+  | 'Classement sans suite'
+  | 'Réhabilitation / Rectification';
+
+export interface DossierHistoryEntry {
+  id: string;
+  kind: DossierHistoryKind;
+  date: string;
+  reference: string;
+  summary: string;
+  authority: string;
+}
+
+export interface DossierEvidenceItem {
+  id: string;
+  type: 'PDF' | 'Photo' | 'Vidéo' | 'Audio' | 'Rapport expertise';
+  title: string;
+  sealNumber: string;
+  inventoryRef: string;
+  electronicSignature: string;
+  custodyHistory: string[];
+  addedAt: string;
+  addedByInstitution: SnicsInstitution;
+  previewDataUrl?: string;
+}
+
+export interface CriminalDossier {
+  id: string;
+  nationalFileNumber: string;
+  lastName: string;
+  postName: string;
+  firstName: string;
+  birthDate: string;
+  birthPlace: string;
+  nationality: string;
+  photoUrl: string;
+  aliases: string[];
+  identityDocuments: string[];
+  procedureReferences: string[];
+  judicialStatus: JudicialStatus;
+  responsibleInstitution: SnicsInstitution;
+  createdAt: string;
+  updatedAt: string;
+  history: DossierHistoryEntry[];
+  evidences: DossierEvidenceItem[];
+}
+
+export interface InvestigationTimelineEvent {
+  id: string;
+  kind:
+    | 'Ouverture'
+    | 'Audition'
+    | 'Dépôt de plainte'
+    | 'Réquisition'
+    | 'Expertise'
+    | 'Pièce versée'
+    | 'Décision magistrat'
+    | 'Clôture';
+  date: string;
+  summary: string;
+  author: string;
+  institution: SnicsInstitution;
+}
+
+export interface InvestigationPartnerRequest {
+  id: string;
+  targetInstitution: SnicsInstitution;
+  requestType: 'Demande DGM' | 'Vérification ANR' | 'Transmission autorisée' | 'Réquisition Justice';
+  subject: string;
+  status: 'En attente validation' | 'Transmise' | 'Répondue';
+  responseSummary: string;
+  requestedBy: string;
+  validatedBy?: string;
+  createdAt: string;
+  readOnlyOrigin: SnicsInstitution;
+}
+
+export interface SnicsInvestigation {
+  id: string;
+  dossierNumber: string;
+  title: string;
+  opjName: string;
+  assignedInvestigators: string[];
+  leadInstitution: SnicsInstitution;
+  partnerInstitutions: SnicsInstitution[];
+  status: 'Ouverte' | 'En instruction' | 'Suspendue' | 'Transmise Parquet' | 'Clôturée';
+  openedAt: string;
+  judicialDeadline: string;
+  closedAt?: string;
+  timeline: InvestigationTimelineEvent[];
+  partnerRequests: InvestigationPartnerRequest[];
+  evidences?: DossierEvidenceItem[];
+}
+
+export interface WarrantRecord {
+  id: string;
+  reference: string;
+  warrantType: "Mandat d'amener" | "Mandat d'arrêt" | 'Mandat de perquisition' | 'Avis de recherche judiciaire';
+  subjectName: string;
+  issuingAuthority: string;
+  issuedAt: string;
+  validUntil: string;
+  status: 'Actif' | 'Suspendu' | 'Exécuté' | 'Annulé';
+  diffusionRestrictions: string;
+  institution: SnicsInstitution;
+}
+
+export interface ConvictedRecord {
+  id: string;
+  judgmentNumber: string;
+  personName: string;
+  jurisdiction: string;
+  offenseNature: string;
+  convictionDate: string;
+  sentence: string;
+  appealStatus: 'Définitif' | 'En appel' | 'Pourvoi en cassation';
+  currentSituation: 'En détention' | 'Libération conditionnelle' | 'Peine purgée' | 'Amnistié / Réhabilité';
+}
+
+export interface UnconfirmedIntelRecord {
+  id: string;
+  reference: string;
+  source: string;
+  receivedDate: string;
+  subjectSummary: string;
+  reliability: 'Faible' | 'Moyenne' | 'À corroborer';
+  verificationStatus: 'En vérification' | 'Validé vers enquête' | 'Rejeté / Non fondé';
+  decisionNotes: string;
+  ownerInstitution: SnicsInstitution;
+}
+
+export interface BorderCheckLog {
+  id: string;
+  documentNumber: string;
+  documentType: 'Passeport' | 'Laissez-passer' | 'Titre de voyage' | 'Visa';
+  holderName: string;
+  nationality: string;
+  borderPost: string;
+  documentAuthentic: boolean;
+  activeWarrantFound: boolean;
+  exitBanActive: boolean;
+  officialAlertActive: boolean;
+  administrativeStayBan: boolean;
+  lostOrStolenDocument: boolean;
+  issuingReference: string;
+  humanVerificationRequired: boolean;
+  verifiedByAgent: string;
+  decisionSummary: string;
+  checkedAt: string;
+}
+
+export interface InterInstitutionalExchange {
+  id: string;
+  reference: string;
+  kind:
+    | 'Demande officielle'
+    | 'Réponse institutionnelle'
+    | 'Note partageable'
+    | 'Alerte administrative'
+    | 'Demande de complément';
+  fromInstitution: SnicsInstitution;
+  toInstitution: SnicsInstitution;
+  subject: string;
+  content: string;
+  confidentiality: 'Restreint' | 'Confidentiel' | 'Très Confidentiel';
+  reliabilityLevel: 'Vérifié' | 'Officiel provisoire' | 'À confirmer';
+  provenance: string;
+  reuseConditions: string;
+  expiresAt: string;
+  status: 'Validation requise' | 'Transmis' | 'Répondu' | 'Expiré';
+  responseText?: string;
+  approvedBy?: string;
+  createdAt: string;
+}
+
+export type SnicsSpecializedCategory =
+  | 'imei_vole'
+  | 'document_falsifie'
+  | 'objet_saisi'
+  | 'criminalistique'
+  | 'demande_judiciaire'
+  | 'cooperation_intl'
+  | 'archive_judiciaire';
+
+export interface SnicsSpecializedRecord {
+  id: string;
+  category: SnicsSpecializedCategory;
+  reference: string;
+  title: string;
+  identifier: string;
+  institution: SnicsInstitution;
+  status: string;
+  details: string;
+  recordedAt: string;
+}
+
+export interface SnicsSensitiveAuditEntry {
+  id: string;
+  timestamp: string;
+  operator: string;
+  institution: SnicsInstitution;
+  accessLevel: SnicsAccessLevel;
+  action: string;
+  targetRef: string;
+  justification: string;
+  outcome: 'Autorisé' | 'Validation requise' | 'Accès bloqué (Niveau 5)';
+}
+
+export type SicsPlatformInstitution = 'PNC' | 'DGM' | 'ANR' | 'SICS_ADMIN';
+
+export interface ManagedAccountRecord {
+  id: string;
+  loginId: string;
+  email: string;
+  displayName: string;
+  grade?: string;
+  phone?: string;
+  institution: SicsPlatformInstitution;
+  role: OperatorRole;
+  accessLevel: SnicsAccessLevel;
+  provinceCode: string;
+  communeName: string;
+  active: boolean;
+  profileCompleted?: boolean;
+  profileCompletedAt?: string;
+  createdBy: string;
+  createdAt: string;
+  lastLoginAt?: string;
+  isOnline?: boolean;
+  lastSeenAt?: string;
+}
+
+export interface ConnectionAuditLog {
+  id: string;
+  timestamp: string;
+  loginId: string;
+  institution: SicsPlatformInstitution;
+  portalMode: PortalAccessMode;
+  eventType:
+    | 'CONNEXION_REUSSIE'
+    | 'CONNEXION_REFUSEE'
+    | 'COMPTE_CREE'
+    | 'PROFIL_COMPLETE'
+    | 'MOT_DE_PASSE_REINITIALISE'
+    | 'STATUT_MODIFIE'
+    | 'DECONNEXION'
+    | 'COMPTE_SUPPRIME'
+    | 'DECONNEXION_FORCEE';
+  success: boolean;
+  detail: string;
+  origin: string;
+}
+
+export interface AnrSecureNote {
+  id: string;
+  reference: string;
+  title: string;
+  declassifiedSummary: string;
+  internalSourceRef?: string;
+  reliabilityLevel: 'Vérifié' | 'Corroboré' | 'À confirmer';
+  targetInstitution: 'PNC' | 'DGM' | 'Justice';
+  designatedInvestigator: string;
+  expiresAt: string;
+  singleRead: boolean;
+  readCount: number;
+  locked: boolean;
+  preventPrint: boolean;
+  createdAt: string;
+}
+
+export interface MobileAppConnectionSpec {
+  id: 'pnc_citoyen';
+  name: string;
+  institution: 'PNC';
+  targetAudience: string;
+  status: 'Connectée' | 'En conception' | 'Test passerelle';
+  capabilities: string[];
+  webhookTopic: string;
+}
+
+export interface SuspectTrackRecord {
+  id: string;
+  reference: string;
+  fullName: string;
+  status: 'En fuite' | 'Sous surveillance' | 'Localisé' | 'Intercepté';
+  originInstitution: 'DGM' | 'ANR' | 'PNC';
+  lastLocation: string;
+  provinceCode: string;
+  directionOrVehicle: string;
+  urgency: 'Critique' | 'Élevée' | 'Normale';
+  details: string;
+  sharedWithPnc: boolean;
+  updatedAt: string;
+}
+
+export type ChatChannelId = 'conjoint' | 'pnc_dgm' | 'pnc_anr' | 'dgm_anr' | 'supervision';
+
+export interface InterServiceChatMessage {
+  id: string;
+  channelId: ChatChannelId;
+  senderName: string;
+  senderInstitution: SicsPlatformInstitution;
+  kind: 'text' | 'audio' | 'file' | 'location' | 'call_log';
+  text: string;
+  audioDataUrl?: string;
+  audioDurationSec?: number;
+  fileName?: string;
+  fileRef?: string;
+  latitude?: number;
+  longitude?: number;
+  locationLabel?: string;
+  timestamp: string;
+}
+
+
 

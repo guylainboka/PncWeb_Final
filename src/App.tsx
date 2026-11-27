@@ -4,22 +4,30 @@
  */
 
 import React from 'react';
+import { AgentOnboardingGate } from './components/AgentOnboardingGate';
+import { LiveServiceChat } from './components/LiveServiceChat';
 import { Sidebar } from './components/Sidebar';
+import { SnicsAiCenterTab } from './components/snics/SnicsAiCenterTab';
 import { PncProvider, usePnc } from './context/PncContext';
 import { AlertDetailView } from './views/AlertDetailView';
 import { AmendesStatistiquesView } from './views/AmendesStatistiquesView';
+import { AnrPortalViews } from './views/anr/AnrPortalViews';
 import { AuthMfaView } from './views/AuthMfaView';
 import { CartographieView } from './views/CartographieView';
 import { DashboardView } from './views/DashboardView';
+import { DgmPortalViews } from './views/dgm/DgmPortalViews';
 import { DiffusionAlertesView } from './views/DiffusionAlertesView';
 import { GestionAgentsView } from './views/GestionAgentsView';
 import { InterventionsView } from './views/InterventionsView';
 import { MessagerieAvisView } from './views/MessagerieAvisView';
 import { PatrouillesPostesView } from './views/PatrouillesPostesView';
 import { PlaintesConvocationsView } from './views/PlaintesConvocationsView';
+import { PncLiaisonView } from './views/pnc/PncLiaisonView';
 import { ReferentielGeoView } from './views/ReferentielGeoView';
 import { SecuriteParametresView } from './views/SecuriteParametresView';
+import { SicsAccountsView, SicsLogsView, SicsMobileHubView } from './views/sics/SicsAdminViews';
 import { SignalementsSosView } from './views/SignalementsSosView';
+import { SnicsPortalView } from './views/SnicsPortalView';
 import { VerificationsDisparusView } from './views/VerificationsDisparusView';
 
 interface ErrorBoundaryState {
@@ -67,7 +75,7 @@ class AppErrorBoundary extends React.Component<
 }
 
 const AppShell: React.FC = () => {
-  const { authReady, isAuthenticated, activeScreen, schemaNotice } = usePnc();
+  const { authReady, isAuthenticated, activeScreen, schemaNotice, portalMode, sicsAccount } = usePnc();
 
   if (!authReady) {
     return (
@@ -80,7 +88,7 @@ const AppShell: React.FC = () => {
             progress_activity
           </span>
           <p className="font-body text-body-md text-light-on-surface-variant">
-            Ouverture sécurisée du centre de commandement...
+            Chargement...
           </p>
         </div>
       </div>
@@ -91,10 +99,24 @@ const AppShell: React.FC = () => {
     return <AuthMfaView />;
   }
 
+  if (sicsAccount && sicsAccount.profileCompleted === false) {
+    return <AgentOnboardingGate />;
+  }
+
+  const portalHome = () => {
+    if (portalMode === 'dgm') return <DgmPortalViews />;
+    if (portalMode === 'anr') return <AnrPortalViews />;
+    return <DashboardView />;
+  };
+
   const renderScreen = () => {
     switch (activeScreen) {
       case 'dashboard':
-        return <DashboardView />;
+        return portalHome();
+      case 'live-chat':
+        return <LiveServiceChat />;
+      case 'ai-assistant':
+        return <SnicsAiCenterTab fullScreen />;
       case 'reports':
         return <SignalementsSosView />;
       case 'alert-detail':
@@ -121,8 +143,42 @@ const AppShell: React.FC = () => {
         return <GestionAgentsView />;
       case 'settings':
         return <SecuriteParametresView />;
+      case 'snics':
+        return portalMode === 'super_admin' ? <SnicsPortalView /> : portalHome();
+      case 'pnc-liaison':
+        return portalMode === 'pnc' || portalMode === 'super_admin' ? (
+          <PncLiaisonView />
+        ) : (
+          portalHome()
+        );
+      case 'dgm-dashboard':
+      case 'dgm-requisitions':
+      case 'dgm-verification':
+      case 'dgm-anomalies':
+      case 'dgm-audit':
+        return portalMode === 'dgm' || portalMode === 'super_admin' ? (
+          <DgmPortalViews />
+        ) : (
+          portalHome()
+        );
+      case 'anr-dashboard':
+      case 'anr-declassify':
+      case 'anr-preventive':
+      case 'anr-crosscheck':
+      case 'anr-liaison':
+        return portalMode === 'anr' || portalMode === 'super_admin' ? (
+          <AnrPortalViews />
+        ) : (
+          portalHome()
+        );
+      case 'sics-accounts':
+        return portalMode === 'super_admin' ? <SicsAccountsView /> : portalHome();
+      case 'sics-logs':
+        return portalMode === 'super_admin' ? <SicsLogsView /> : portalHome();
+      case 'sics-mobile-hub':
+        return portalMode === 'super_admin' ? <SicsMobileHubView /> : portalHome();
       default:
-        return <DashboardView />;
+        return portalHome();
     }
   };
 

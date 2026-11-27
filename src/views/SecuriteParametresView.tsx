@@ -152,15 +152,9 @@ export const SecuriteParametresView: React.FC = () => {
   return (
     <div className="flex-1 min-w-0 flex flex-col">
       <header className="bg-light-surface-container-lowest border-b border-light-outline-variant px-6 py-5 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-headline text-headline-md text-light-on-surface">
-            Paramètres, Mon Compte &amp; Services Connectés
-          </h1>
-          <p className="font-body text-body-sm text-light-on-surface-variant">
-            Gérez votre profil opérateur, les préférences générales du centre et les services
-            partenaires
-          </p>
-        </div>
+        <h1 className="font-headline text-headline-md text-light-on-surface">
+          Paramètres, Mon Compte &amp; Services Connectés
+        </h1>
 
         {/* Large Tab Navigation */}
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Sections paramètres">
@@ -213,14 +207,14 @@ export const SecuriteParametresView: React.FC = () => {
                   </div>
                   <div>
                     <h2 className="font-headline text-title-lg text-light-on-surface">
-                      {currentUser?.displayName || 'Opérateur PNC'}
+                      {currentUser?.displayName || 'Opérateur'}
                     </h2>
                     <p className="font-body text-body-sm text-light-on-surface-variant">
                       {currentUser?.email} · {activeClearance.label}
                     </p>
                   </div>
                 </div>
-                <span className="px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                <span className="font-label text-label-sm text-success">
                   Session active
                 </span>
               </div>
@@ -311,10 +305,6 @@ export const SecuriteParametresView: React.FC = () => {
                 <h3 className="font-headline text-title-md text-light-on-surface">
                   Modifier le mot de passe
                 </h3>
-                <p className="font-body text-body-sm text-light-on-surface-variant">
-                  Utilisez un mot de passe robuste d&apos;au moins 8 caractères pour protéger votre
-                  accès au centre de commandement.
-                </p>
 
                 {passwordFeedback && (
                   <div className="px-3.5 py-2 rounded-md bg-success-container text-on-success-container font-body text-body-sm">
@@ -378,17 +368,11 @@ export const SecuriteParametresView: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <section className="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-5">
               <div className="flex items-center justify-between gap-2">
-                <div>
-                  <h2 className="font-headline text-title-lg text-light-on-surface">
-                    Paramètres généraux de l&apos;application
-                  </h2>
-                  <p className="font-body text-body-sm text-light-on-surface-variant">
-                    Personnalisez l&apos;affichage du poste de commande et la publication vers
-                    l&apos;application mobile
-                  </p>
-                </div>
+                <h2 className="font-headline text-title-lg text-light-on-surface">
+                  Paramètres généraux de l&apos;application
+                </h2>
                 {prefsFeedback && (
-                  <span className="px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                  <span className="font-label text-label-sm text-success">
                     {prefsFeedback}
                   </span>
                 )}
@@ -552,9 +536,6 @@ export const SecuriteParametresView: React.FC = () => {
               <h2 className="font-headline text-title-md text-light-on-surface">
                 Règles de sécurité du centre
               </h2>
-              <p className="font-body text-body-sm text-light-on-surface-variant">
-                Contrôles appliqués à l&apos;ensemble des opérateurs connectés au poste de commande.
-              </p>
 
               <div className="flex flex-col gap-3">
                 <label className="flex items-center justify-between gap-3 cursor-pointer p-3 rounded-md border border-light-outline-variant">
@@ -602,15 +583,9 @@ export const SecuriteParametresView: React.FC = () => {
           <div className="flex flex-col gap-6">
             <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-5">
               <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <h2 className="font-headline text-title-lg text-light-on-surface">
-                    Services &amp; Organisations partenaires connectés
-                  </h2>
-                  <p className="font-body text-body-sm text-light-on-surface-variant">
-                    Connectez l&apos;application mobile citoyenne et d&apos;autres services publics ou
-                    de secours souhaitant collaborer avec le centre de commandement.
-                  </p>
-                </div>
+                <h2 className="font-headline text-title-lg text-light-on-surface">
+                  Services &amp; Organisations partenaires connectés
+                </h2>
                 <button
                   type="button"
                   onClick={() => setShowAddService((v) => !v)}
@@ -794,17 +769,11 @@ export const SecuriteParametresView: React.FC = () => {
             {/* Incoming Citizen Mobile Alerts Queue (Clean non-technical presentation) */}
             <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
               <div className="px-5 py-4 border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <h2 className="font-headline text-title-md text-light-on-surface">
-                    Réception en direct depuis l&apos;application mobile ({mobileWebhookEvents.length})
-                  </h2>
-                  <p className="font-body text-body-sm text-light-on-surface-variant">
-                    Alertes SOS et signalements transmis par les citoyens et prêts à être pris en
-                    charge par les opérateurs
-                  </p>
-                </div>
+                <h2 className="font-headline text-title-md text-light-on-surface">
+                  Réception en direct depuis l&apos;application mobile ({mobileWebhookEvents.length})
+                </h2>
                 <div className="flex items-center gap-3">
-                  <span className="px-2.5 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">
+                  <span className="font-label text-label-sm text-light-on-surface-variant tabular-nums">
                     En attente : {mobileWebhookEvents.filter((e) => !e.acknowledged).length}
                   </span>
                   <button
@@ -896,14 +865,9 @@ export const SecuriteParametresView: React.FC = () => {
         {activeTab === 'activity' && (
           <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
             <div className="px-5 py-4 border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="font-headline text-title-md text-light-on-surface">
-                  Journal d&apos;activité du centre ({filteredLogs.length})
-                </h2>
-                <p className="font-body text-body-sm text-light-on-surface-variant">
-                  Historique complet des actions effectuées par les opérateurs et superviseurs
-                </p>
-              </div>
+              <h2 className="font-headline text-title-md text-light-on-surface">
+                Journal d&apos;activité ({filteredLogs.length})
+              </h2>
               <input
                 type="search"
                 value={logSearch}

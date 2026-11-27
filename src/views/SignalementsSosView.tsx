@@ -80,14 +80,9 @@ export const SignalementsSosView: React.FC = () => {
   return (
     <div className="flex-1 min-w-0 flex flex-col">
       <header className="bg-light-surface-container-lowest border-b border-light-outline-variant px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-headline text-headline-md text-light-on-surface">
-            Gestion des Signalements &amp; SOS
-          </h1>
-          <p className="font-body text-body-sm text-light-on-surface-variant">
-            Réception en temps réel, qualification et affectation des patrouilles
-          </p>
-        </div>
+        <h1 className="font-headline text-headline-md text-light-on-surface">
+          Gestion des Signalements &amp; SOS
+        </h1>
         <div className="flex flex-wrap items-center gap-3">
           <label className="relative flex items-center">
             <span
